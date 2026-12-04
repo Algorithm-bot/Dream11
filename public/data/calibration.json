@@ -1,0 +1,96 @@
+{
+  "reliability": [
+    {
+      "bin": 1,
+      "predicted": 0.08,
+      "actual": 0.042,
+      "count": 759
+    },
+    {
+      "bin": 2,
+      "predicted": 0.144,
+      "actual": 0.215,
+      "count": 428
+    },
+    {
+      "bin": 3,
+      "predicted": 0.248,
+      "actual": 0.286,
+      "count": 287
+    },
+    {
+      "bin": 4,
+      "predicted": 0.347,
+      "actual": 0.39,
+      "count": 236
+    },
+    {
+      "bin": 5,
+      "predicted": 0.452,
+      "actual": 0.445,
+      "count": 218
+    },
+    {
+      "bin": 6,
+      "predicted": 0.55,
+      "actual": 0.5,
+      "count": 236
+    },
+    {
+      "bin": 7,
+      "predicted": 0.651,
+      "actual": 0.564,
+      "count": 303
+    },
+    {
+      "bin": 8,
+      "predicted": 0.753,
+      "actual": 0.671,
+      "count": 346
+    },
+    {
+      "bin": 9,
+      "predicted": 0.858,
+      "actual": 0.735,
+      "count": 554
+    },
+    {
+      "bin": 10,
+      "predicted": 0.921,
+      "actual": 0.922,
+      "count": 1074
+    }
+  ],
+  "brierScore": 0.1532,
+  "totalSamples": 4442,
+  "sampleSizes": [
+    {
+      "point": 30,
+      "samples": 1208
+    },
+    {
+      "point": 60,
+      "samples": 1189
+    },
+    {
+      "point": 90,
+      "samples": 1112
+    },
+    {
+      "point": 108,
+      "samples": 933
+    }
+  ],
+  "config": {
+    "shrinkageK": 60,
+    "pressureAdjustment": false,
+    "evalPoints": [
+      30,
+      60,
+      90,
+      108
+    ],
+    "nSims": 400
+  },
+  "timestamp": "2026-12-04T11:19:28.597Z"
+}
