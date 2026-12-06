@@ -20,8 +20,24 @@ export function OverRibbon({
 }: OverRibbonProps) {
   const battingColors = getTeamColors(battingTeam);
 
-  // Get set of ball indices that have pending edits
-  const pendingEditBallIndices = new Set(pendingEdits.map(e => e.edit.ballIndex).filter((idx): idx is number => idx !== undefined));
+  // Match edits by over.ball (with fallbacks for ballIndex and swap_player's fromBall)
+  const pendingEditKeys = new Set(
+    pendingEdits
+      .map((e) => {
+        const ed = e.edit as any;
+        if (ed.over !== undefined && ed.ball !== undefined) {
+          return `${ed.over}.${ed.ball}`;
+        }
+        if (ed.fromBall && typeof ed.fromBall === 'object' && ed.fromBall.over !== undefined && ed.fromBall.ball !== undefined) {
+          return `${ed.fromBall.over}.${ed.fromBall.ball}`;
+        }
+        if (ed.ballIndex !== undefined && balls[ed.ballIndex]) {
+          return `${balls[ed.ballIndex].over}.${balls[ed.ballIndex].ball}`;
+        }
+        return '';
+      })
+      .filter(Boolean)
+  );
 
   // Group balls by over
   type BallWithIndex = BallData & { _index: number };
@@ -48,7 +64,7 @@ export function OverRibbon({
             swingMarkers={swingMarkers}
             onBallClick={onBallClick}
             selectedBallIndex={selectedBallIndex}
-            pendingEditBallIndices={pendingEditBallIndices}
+            pendingEditKeys={pendingEditKeys}
           />
         ))}
       </div>
@@ -63,7 +79,7 @@ interface OverRowProps {
   swingMarkers: number[];
   onBallClick: (ballIndex: number) => void;
   selectedBallIndex?: number;
-  pendingEditBallIndices: Set<number>;
+  pendingEditKeys: Set<string>;
 }
 
 function OverRow({
@@ -73,7 +89,7 @@ function OverRow({
   swingMarkers,
   onBallClick,
   selectedBallIndex,
-  pendingEditBallIndices
+  pendingEditKeys
 }: OverRowProps) {
 
   const getPhaseName = (over: number) => {
@@ -128,7 +144,7 @@ function OverRow({
             _battingColors={battingColors}
             isSwingMarker={swingMarkers.includes(ball._index)}
             isSelected={selectedBallIndex === ball._index}
-            hasPendingEdit={pendingEditBallIndices.has(ball._index)}
+            hasPendingEdit={pendingEditKeys.has(`${ball.over}.${ball.ball}`)}
             onClick={() => onBallClick(ball._index)}
           />
         ))}
@@ -159,35 +175,58 @@ function BallChip({
   const { chipClass, label, ariaLabel, icon, iconClass } = getBallStyle(ball, _battingColors);
 
   const ariaLabelWithMarkers = hasPendingEdit
-      ? `${ariaLabel}, pending edit`
-      : isSwingMarker
-        ? `${ariaLabel}, key moment`
-        : ariaLabel;
+    ? `${ariaLabel}, edited`
+    : isSwingMarker
+      ? `${ariaLabel}, key moment`
+      : ariaLabel;
 
   return (
     <button
       onClick={onClick}
+      style={
+        hasPendingEdit
+          ? {
+              backgroundColor: 'rgba(223, 99, 58, 0.14)',
+              borderColor: '#DF633A',
+              boxShadow: '2px 2px 0px #DF633A',
+            }
+          : undefined
+      }
       className={`
-        ball-chip relative flex flex-col items-center justify-center gap-1 p-2.5 min-w-[52px] transition-all duration-150
+        ball-chip relative overflow-hidden flex flex-col items-center justify-center gap-1 p-2.5 min-w-[52px] transition-all duration-150
         focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1
         ${isSelected ? 'ball-chip-selected' : ''}
         ${isSwingMarker ? 'ball-chip-swing' : ''}
-        ${hasPendingEdit ? 'ring-2 ring-error/50 shadow-[0_0_0_1px_var(--color-error)]' : ''}
         ${chipClass}
       `}
       aria-label={ariaLabelWithMarkers}
       aria-pressed={isSelected}
       data-ball-index={ball._index}
     >
-      {/* Pending edit indicator - light red overlay */}
+      {/* Subtle warm terracotta wash + corner dot for edited balls */}
       {hasPendingEdit && (
-        <span className="absolute inset-0 rounded-lg pointer-events-none" style={{ background: 'rgba(239, 68, 68, 0.15)' }} aria-hidden="true" />
+        <>
+          <span
+            className="absolute inset-0 pointer-events-none"
+            style={{ backgroundColor: 'rgba(223, 99, 58, 0.10)' }}
+            aria-hidden="true"
+          />
+          <span
+            className="absolute top-1 right-1 w-2 h-2 rounded-[1px]"
+            style={{ backgroundColor: '#DF633A' }}
+            title="Modified ball"
+            aria-hidden="true"
+          />
+        </>
       )}
+
       {/* Ball number */}
-      <span className="text-xs font-semibold opacity-70 font-mono">{ballInOver + 1}</span>
+      <span className="text-xs font-semibold opacity-70 font-mono relative z-10">
+        {ballInOver + 1}
+      </span>
 
       {/* Outcome with icon */}
-      <div className="flex flex-col items-center gap-0.5">
+      <div className="flex flex-col items-center gap-0.5 relative z-10">
         <span className="text-lg font-bold leading-none font-mono">{label}</span>
 
         {/* Icon for visual clarity */}

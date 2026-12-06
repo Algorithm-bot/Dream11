@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { FullMatchData, Edit, EditType, SimResult } from '../types';
-import { Header } from '../components/Header';
 import { OverRibbon } from '../components/OverRibbon';
 import { RewriteSheet } from '../components/RewriteSheet';
 import { SwapPlayerSheet } from '../components/SwapPlayerSheet';
@@ -376,7 +375,6 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
 
   return (
     <div className="min-h-screen" style={matchData ? generateTeamCSSVars(matchData.team1, matchData.team2) as React.CSSProperties : {}}>
-      <Header onHomeClick={onBack} />
 
       <main className="container-main py-8 md:py-12 relative z-10">
         {/* Match Header */}
@@ -402,12 +400,13 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
             </div>
           </div>
           <OverRibbon
-            balls={matchData.balls}
-            battingTeam={battingTeam}
-            swingMarkers={swingMarkers}
-            onBallClick={handleBallClick}
-            selectedBallIndex={selectedBallIndex ?? undefined}
-          />
+  balls={matchData.balls}
+  battingTeam={battingTeam}
+  swingMarkers={swingMarkers}
+  onBallClick={handleBallClick}
+  selectedBallIndex={selectedBallIndex ?? undefined}
+  pendingEdits={pendingEdits}
+/>
         </section>
 
         {/* Run Animation during simulation */}

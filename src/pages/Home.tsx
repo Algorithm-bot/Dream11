@@ -1,7 +1,6 @@
 
 import { useState } from 'react';
 import { MatchSummary } from '../types';
-import { Header } from '../components/Header';
 import { MatchPicker } from '../components/MatchPicker';
 
 interface HomeProps {
@@ -22,7 +21,6 @@ export function Home({ onMatchSelect, onWhatIfSubmit }: HomeProps) {
 
   return (
     <div className="min-h-screen">
-      <Header onHomeClick={() => {}} />
 
       <main className="container-main py-8 md:py-12 relative z-10">
 

@@ -15,12 +15,7 @@ interface NarrativeDisplayProps {
 }
 
 export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps) {
-  const [narrative, setNarrative] = useState<{
-    commentator: string
-    hinglish: string
-    plain: string
-  } | null>(null)
-  const [style, setStyle] = useState<'commentator' | 'hinglish' | 'plain'>('commentator')
+  const [plainNarrative, setPlainNarrative] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -49,10 +44,14 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
       }
 
       const data = await response.json()
-      setNarrative(data.narrative || getFallbackNarrative())
-    } catch (e) {
+      const text =
+        typeof data.narrative === 'string'
+          ? data.narrative
+          : data.narrative?.plain || getFallbackNarrative()
+      setPlainNarrative(text)
+    } catch {
       setError('Using fallback narrative')
-      setNarrative(getFallbackNarrative())
+      setPlainNarrative(getFallbackNarrative())
     } finally {
       setLoading(false)
     }
@@ -63,114 +62,64 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
     const direction = results.swing > 0 ? 'boosted' : 'dented'
     const winner = match.winner === match.team2 ? match.team2 : match.team1
 
-    return {
-      commentator: `What a turn of events! The edit ${direction} ${match.team2}'s chances by ${swingPercent.toFixed(1)} percentage points. In the original timeline, ${winner} pulled off a stunning chase. But in this alternate reality, the story takes a different path. The crowd holds its breath as every ball rewrites destiny.`,
-      hinglish: `Kya baat hai! Edit ne ${match.team2} ke chances ko ${swingPercent.toFixed(1)}% ${results.swing > 0 ? 'badha diya' : 'ghata diya'}. Asli match mein ${winner} ne jeet liya tha, lekin yeh alternate timeline kuch aur hi kahani bata raha hai. Har ball ke saath match ka hisaab badal raha hai.`,
-      plain: `The edit ${direction} ${match.team2}'s win probability by ${swingPercent.toFixed(1)}%. Originally ${winner} won the chase. In this alternate timeline, the outcome shifts. The simulation ran 5,000 times to estimate this change.`,
-    }
+    return `The edit ${direction} ${match.team2}'s win probability by ${swingPercent.toFixed(1)}%. Originally ${winner} won the chase. In this alternate timeline, the outcome shifts. The simulation ran 5,000 times to estimate this change.`
   }
-
-  const currentNarrative = narrative?.[style] || 'Generating story...'
 
   return (
     <div className="card-elevated p-6 hover-lift animate-fade-in-up">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-5">
         <h3 className="text-subheading font-bold text-primary">Alternate Timeline Story</h3>
-        <div className="tabs" role="tablist" aria-label="Narrative style">
-          {(['commentator', 'hinglish', 'plain'] as const).map(s => (
-            <button
-              key={s}
-              role="tab"
-              id={`narrative-tab-${s}`}
-              onClick={() => setStyle(s)}
-              aria-selected={style === s}
-              aria-controls={`narrative-panel-${s}`}
-              tabIndex={style === s ? 0 : -1}
-              className={`tab ${style === s ? 'tab-active' : ''}`}
-            >
-              {s.charAt(0).toUpperCase() + s.slice(1)}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {loading && (
+      {loading ? (
         <div className="flex items-center justify-center py-12">
           <div className="loader" aria-label="Loading" />
-          <span className="ml-3 text-muted text-sm">Generating alternate timeline...</span>
+          <span className="ml-3 text-muted text-sm font-mono">Generating alternate timeline...</span>
+        </div>
+      ) : (
+        <div
+          className="card p-5 animate-fade-in-up border-l-4"
+          style={{ borderColor: 'var(--color-primary)' }}
+        >
+          <p className="font-mono text-sm leading-relaxed whitespace-pre-wrap text-secondary">
+            {plainNarrative || 'Generating story...'}
+          </p>
         </div>
       )}
 
-      <div
-        role="tabpanel"
-        id="narrative-panel-commentator"
-        aria-labelledby="narrative-tab-commentator"
-        hidden={style !== 'commentator'}
-      >
-        {!loading && currentNarrative && (
-          <div className="card p-4 animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-primary)' }}>
-            <p className="font-mono text-sm leading-relaxed whitespace-pre-wrap text-secondary">{currentNarrative}</p>
-          </div>
-        )}
-      </div>
-
-      <div
-        role="tabpanel"
-        id="narrative-panel-hinglish"
-        aria-labelledby="narrative-tab-hinglish"
-        hidden={style !== 'hinglish'}
-      >
-        {!loading && narrative?.hinglish && (
-          <div className="card p-4 animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-info)' }}>
-            <p className="font-mono text-sm leading-relaxed whitespace-pre-wrap text-secondary">{narrative.hinglish}</p>
-          </div>
-        )}
-      </div>
-
-      <div
-        role="tabpanel"
-        id="narrative-panel-plain"
-        aria-labelledby="narrative-tab-plain"
-        hidden={style !== 'plain'}
-      >
-        {!loading && narrative?.plain && (
-          <div className="card p-4 animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-muted)' }}>
-            <p className="font-mono text-sm leading-relaxed whitespace-pre-wrap text-secondary">{narrative.plain}</p>
-          </div>
-        )}
-      </div>
-
       {error && (
-        <div className="alert-warning animate-fade-in-up" role="alert">
+        <div className="alert-warning mt-4 animate-fade-in-up" role="alert">
           {error}
         </div>
       )}
 
       {/* Key Stats Box */}
-      <div className="stats-grid mt-6 animate-fade-in-up">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 animate-fade-in-up">
         <StatCard
           label="Original Win Prob"
-          baseline={(results.baseline.winProb * 100).toFixed(1)}
-          counterfactual={(results.counterfactual.winProb * 100).toFixed(1)}
+          value={(results.baseline.winProb * 100).toFixed(1)}
           unit="%"
+          subtext="Actual timeline"
         />
         <StatCard
           label="New Win Prob"
-          baseline={(results.baseline.winProb * 100).toFixed(1)}
-          counterfactual={(results.counterfactual.winProb * 100).toFixed(1)}
+          value={(results.counterfactual.winProb * 100).toFixed(1)}
           unit="%"
+          diff={(results.counterfactual.winProb - results.baseline.winProb) * 100}
+          subtext={`Was ${(results.baseline.winProb * 100).toFixed(1)}%`}
         />
         <StatCard
           label="Swing"
-          baseline="0"
-          counterfactual={(results.swing * 100).toFixed(1)}
+          value={`${results.swing > 0 ? '+' : ''}${(results.swing * 100).toFixed(1)}`}
           unit="pp"
+          diff={results.swing * 100}
+          subtext="Net impact"
         />
         <StatCard
           label="P-Value"
-          baseline="N/A"
-          counterfactual={results.pValue < 0.001 ? '<0.001' : results.pValue.toFixed(3)}
+          value={results.pValue < 0.001 ? '<0.001' : results.pValue.toFixed(3)}
           unit=""
+          subtext={results.pValue < 0.05 ? 'Significant (p < 0.05)' : 'Not significant'}
         />
       </div>
 
@@ -209,8 +158,9 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
     `Which player had the biggest impact in the counterfactual?`,
   ]
 
-  const handleAsk = async () => {
-    if (!question.trim()) return
+  const handleAsk = async (overrideQuestion?: string) => {
+    const query = (overrideQuestion ?? question).trim()
+    if (!query) return
     setLoading(true)
     try {
       const response = await fetch('/api/ai', {
@@ -222,7 +172,7 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
           edit,
           baseline: results.baseline,
           counterfactual: results.counterfactual,
-          question,
+          question: query,
         }),
       })
       if (!response.ok) throw new Error('Failed')
@@ -238,7 +188,9 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
-        <label htmlFor={generatedId} className="sr-only">Ask a follow-up question about the simulation</label>
+        <label htmlFor={generatedId} className="sr-only">
+          Ask a follow-up question about the simulation
+        </label>
         <input
           id={generatedId}
           type="text"
@@ -250,7 +202,7 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
           aria-describedby="followup-suggestions"
         />
         <button
-          onClick={handleAsk}
+          onClick={() => handleAsk()}
           disabled={loading || !question.trim()}
           className="btn-primary whitespace-nowrap text-sm"
         >
@@ -258,13 +210,21 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
         </button>
       </div>
 
-      <div id="followup-suggestions" className="flex flex-wrap gap-2" role="group" aria-label="Suggested follow-up questions">
+      <div
+        id="followup-suggestions"
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Suggested follow-up questions"
+      >
         {suggestedQuestions.map((q, i) => (
           <button
             key={i}
-            onClick={() => { setQuestion(q); handleAsk(); }}
+            onClick={() => {
+              setQuestion(q)
+              handleAsk(q)
+            }}
             disabled={loading}
-            className="btn-outline text-sm text-caption"
+            className="btn-outline text-sm text-caption text-left"
           >
             {q}
           </button>
@@ -272,8 +232,15 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
       </div>
 
       {answer && (
-        <div className="card p-4 animate-fade-in-up border-l-4" role="region" aria-label="Answer" style={{ borderColor: 'var(--color-primary)' }}>
-          <div className="font-semibold text-primary text-xs uppercase tracking-wider mb-2">Answer:</div>
+        <div
+          className="card p-4 animate-fade-in-up border-l-4"
+          role="region"
+          aria-label="Answer"
+          style={{ borderColor: 'var(--color-primary)' }}
+        >
+          <div className="font-semibold text-primary text-xs uppercase tracking-wider mb-2">
+            Answer:
+          </div>
           <p className="text-secondary text-sm font-mono leading-relaxed">{answer}</p>
         </div>
       )}
@@ -283,28 +250,45 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
 
 interface StatCardProps {
   label: string
-  baseline: string
-  counterfactual: string
+  value: string
   unit: string
+  diff?: number
+  subtext: string
 }
 
-function StatCard({ label, baseline, counterfactual, unit }: StatCardProps) {
-  const diff = parseFloat(counterfactual) - parseFloat(baseline)
-  const isPositive = diff > 0
+function StatCard({ label, value, unit, diff, subtext }: StatCardProps) {
+  const hasDiff = diff !== undefined && !Number.isNaN(diff)
+  const isPositive = hasDiff && diff > 0
+  const isNegative = hasDiff && diff < 0
 
   return (
-    <div className="stat-card p-4 hover-lift">
-      <div className="stat-label">{label}</div>
-      <div className="flex items-baseline justify-between">
-        <div className="stat-value font-mono">
-          {counterfactual} <span className="text-sm font-normal text-muted">{unit}</span>
-        </div>
-        <div className={`text-caption font-bold font-mono ${isPositive ? 'text-success' : diff < 0 ? 'text-error' : 'text-muted'}`}>
-          {diff > 0 ? '+' : ''}{diff.toFixed(1)}{unit}
-        </div>
+    <div className="stat-card p-4 flex flex-col justify-between text-center hover-lift">
+      <div className="stat-label mb-2">{label}</div>
+
+      <div className="flex items-baseline justify-center gap-1 whitespace-nowrap my-1">
+        <span className="stat-value font-mono font-bold leading-none">
+          {value}
+        </span>
+        {unit && (
+          <span className="text-base font-mono font-semibold text-muted">
+            {unit}
+          </span>
+        )}
       </div>
-      <div className="text-caption text-muted mt-1 font-mono">
-        Was {baseline} {unit}
+
+      <div className="mt-2 flex flex-col items-center gap-1 font-mono">
+        {hasDiff && (
+          <span
+            className={`text-xs font-bold ${
+              isPositive ? 'text-success' : isNegative ? 'text-error' : 'text-muted'
+            }`}
+          >
+            {isPositive ? '+' : ''}
+            {diff.toFixed(1)}
+            {unit}
+          </span>
+        )}
+        <span className="text-caption text-muted">{subtext}</span>
       </div>
     </div>
   )

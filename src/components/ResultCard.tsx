@@ -62,11 +62,10 @@ export function ResultCard({
     if (!cardRef.current) return;
 
     try {
-      // Dynamic import to avoid SSR issues
       const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(cardRef.current, {
         quality: 0.95,
-        backgroundColor: '#fafafa',
+        backgroundColor: '#FAF4E8',
         pixelRatio: 2,
         cacheBust: true,
       });
@@ -74,7 +73,6 @@ export function ResultCard({
       setShowShareModal(true);
     } catch (error) {
       console.error('Failed to generate share image:', error);
-      // Fallback: copy text to clipboard
       const text = generateShareText();
       await navigator.clipboard.writeText(text);
       alert('Results copied to clipboard!');
@@ -90,7 +88,7 @@ Original: ${winner} won
 My edit: ${getEditDescription(editType, selectedBallIndex)}
 Baseline win %: ${formatPercentage(baseline.winProb)}
 New win %: ${formatPercentage(counterfactual.winProb)}
-Swing: ${swing > 0 ? '+' : ''}${swingPercent.toFixed(1)}pp
+Swing: ${swing > 0 ? '+' : '-'}${swingPercent.toFixed(1)}pp
 ${isSignificant ? 'Statistically significant' : `Not significant (p=${pValue.toFixed(3)})`}
 
 Simulated 5,000 times. whatifmachine.vercel.app`;
@@ -112,19 +110,24 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
 
   return (
     <div ref={cardRef} className="animate-fade-in-up space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-down">
-        <div>
-          <h1 className="text-heading font-bold mb-2">Simulation Complete</h1>
+      {/* Header - Single-row aligned action buttons */}
+      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 animate-fade-in-down">
+        <div className="min-w-0">
+          <h1 className="text-heading font-bold mb-1.5">Simulation Complete</h1>
           <p className="text-body text-secondary uppercase tracking-wider font-brand">
             {matchData.team1} vs {matchData.team2} • Target {matchData.target}
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <button onClick={onNewEdit} className="btn-secondary text-sm">New Edit</button>
-          <button onClick={onBack} className="btn-secondary text-sm">Back to Matches</button>
-          <button onClick={generateShareImage} className="btn-secondary text-sm flex items-center gap-1">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <button onClick={onNewEdit} className="btn-secondary text-sm whitespace-nowrap">
+            New Edit
+          </button>
+          <button onClick={onBack} className="btn-secondary text-sm whitespace-nowrap">
+            Back to Matches
+          </button>
+          <button onClick={generateShareImage} className="btn-secondary text-sm flex items-center gap-1.5 whitespace-nowrap">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
             </svg>
             Share
@@ -133,33 +136,47 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
       </div>
 
       {/* Swing Summary Card */}
-      <div className={`card card-elevated p-5 hover-lift animate-slide-in-right ${isPositiveSwing ? 'border-success' : 'border-error'}`}>
-        <div className="stats-grid">
-          <div className="stat-card">
-            <div className="text-caption text-muted mb-2 uppercase tracking-wider font-brand">Baseline Win Probability</div>
-            <div className="stat-value text-primary font-bold">{formatPercentage(baseline.winProb)}</div>
-            <p className="stat-label text-caption text-muted">What actually happened</p>
+      <div className={`card card-elevated p-6 hover-lift animate-slide-in-right ${isPositiveSwing ? 'border-success' : 'border-error'}`}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          {/* Card 1: Baseline */}
+          <div className="stat-card flex flex-col items-center justify-center text-center p-5">
+            <div className="text-caption text-muted mb-2 uppercase tracking-wider font-brand">
+              Baseline Win Probability
+            </div>
+            <div className="stat-value text-primary font-bold whitespace-nowrap">
+              {formatPercentage(baseline.winProb)}
+            </div>
+            <p className="stat-label text-caption text-muted mt-1">What actually happened</p>
           </div>
 
-          <div className="stat-card text-center">
-            <div className="flex items-center justify-center gap-4">
-              <div className="w-24 h-24 rounded-[4px] flex items-center justify-center hover-lift card"
-                   style={{
-                     background: 'var(--color-bg-card)',
-                     border: `2px solid ${isPositiveSwing ? 'var(--color-success)' : 'var(--color-error)'}`,
-                     boxShadow: `var(--shadow-md)`
-                   }}>
-                <span className={`text-3xl font-bold ${isPositiveSwing ? 'text-success' : 'text-error'}`}>
-                  {isPositiveSwing ? '+' : ''}{swingPercent.toFixed(1)}pp
-                </span>
-              </div>
+          {/* Card 2: Net Swing Box (sized properly so +4.4pp never clips) */}
+          <div className="stat-card flex flex-col items-center justify-center text-center p-5">
+            <div className="text-caption text-muted mb-2 uppercase tracking-wider font-brand">
+              Net Swing
+            </div>
+            <div
+              className="min-w-[140px] px-5 py-3.5 rounded-[4px] flex items-center justify-center hover-lift card"
+              style={{
+                background: 'var(--color-bg-card)',
+                border: `2px solid ${isPositiveSwing ? 'var(--color-success)' : 'var(--color-error)'}`,
+                boxShadow: 'var(--shadow-md)',
+              }}
+            >
+              <span className={`text-2xl sm:text-3xl font-bold font-mono whitespace-nowrap ${isPositiveSwing ? 'text-success' : 'text-error'}`}>
+                {isPositiveSwing ? '+' : '-'}{swingPercent.toFixed(1)}pp
+              </span>
             </div>
           </div>
 
-          <div className="stat-card text-right">
-            <div className="text-caption text-muted mb-2 uppercase tracking-wider font-brand">Counterfactual Win Probability</div>
-            <div className="stat-value text-primary font-bold">{formatPercentage(counterfactual.winProb)}</div>
-            <p className="stat-label text-caption text-muted">With your edit applied</p>
+          {/* Card 3: Counterfactual */}
+          <div className="stat-card flex flex-col items-center justify-center text-center p-5">
+            <div className="text-caption text-muted mb-2 uppercase tracking-wider font-brand">
+              Counterfactual Win Probability
+            </div>
+            <div className="stat-value text-primary font-bold whitespace-nowrap">
+              {formatPercentage(counterfactual.winProb)}
+            </div>
+            <p className="stat-label text-caption text-muted mt-1">With your edit applied</p>
           </div>
         </div>
 
@@ -325,13 +342,13 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
 function getEditDescription(editType: string, ballIndex: number | null): string {
   switch (editType) {
     case 'change_ball':
-      return `Change ball ${ballIndex ? ballIndex + 1 : '?'} outcome`;
+      return `Change ball ${ballIndex !== null ? ballIndex + 1 : '?'} outcome`;
     case 'reprieve':
-      return `Reprieve on ball ${ballIndex ? ballIndex + 1 : '?'}`;
+      return `Reprieve on ball ${ballIndex !== null ? ballIndex + 1 : '?'}`;
     case 'add_wicket':
-      return `Add wicket on ball ${ballIndex ? ballIndex + 1 : '?'}`;
+      return `Add wicket on ball ${ballIndex !== null ? ballIndex + 1 : '?'}`;
     case 'swap_player':
-      return `Swap batter on ball ${ballIndex ? ballIndex + 1 : '?'}`;
+      return `Swap batter on ball ${ballIndex !== null ? ballIndex + 1 : '?'}`;
     default:
       return 'Unknown edit';
   }
