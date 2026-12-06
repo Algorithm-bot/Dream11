@@ -293,8 +293,8 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
     }
   }, []);
 
-  // Add edit to pending list
-  const addPendingEdit = useCallback((edit: Edit) => {
+  // Add edit to pending list - replace existing edit for same ball
+ const addPendingEdit = useCallback((edit: Edit) => {
     if (!matchData) return;
     const engineEdit = convertEditForEngine(edit, matchData);
     const newPendingEdit: PendingEdit = {
@@ -302,9 +302,22 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
       description: getEditDescription(engineEdit, matchData),
       edit: engineEdit,
     };
-    setPendingEdits(prev => [...prev, newPendingEdit]);
+
+    setPendingEdits(prev => {
+      const filtered = prev.filter(item => {
+        const existing = item.edit as any;
+        if (existing.over !== undefined && engineEdit.over !== undefined) {
+          return !(existing.over === engineEdit.over && existing.ball === engineEdit.ball);
+        }
+        if (existing.ballIndex !== undefined && (edit as any).ballIndex !== undefined) {
+          return existing.ballIndex !== (edit as any).ballIndex;
+        }
+        return true;
+      });
+      return [...filtered, newPendingEdit];
+    });
+
     setEditIdCounter(prev => prev + 1);
-    // Close sheets
     setShowRewriteSheet(false);
     setShowSwapSheet(false);
     setSelectedBallIndex(null);
