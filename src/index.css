@@ -219,7 +219,26 @@ body {
   background-attachment: fixed;
   background-size: 256px 256px, cover;
 }
+@layer base {
+  /* Default cursor: Ink Black (#1F1E1C) outline + Card Cream (#FFFDF9) fill */
+  html,
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%231F1E1C' d='M1 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v2h1v2H6v-2H5v-2H4v1H3v1H1V1z'/%3E%3Cpath fill='%23FFFDF9' d='M2 3h1v1h1v1h1v1h1v1h1v1h1v1H6v2h1v2H6v-2H5v-2H4v1H3v1H2V3z'/%3E%3C/svg%3E") 0 0, auto;
+  }
 
+  /* Hover cursor on buttons/links/balls */
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  select,
+  label[for],
+  .cursor-pointer,
+  .ball-chip,
+  .card-interactive {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%231F1E1C' d='M5 1h2v5h2v1h2v1h2v5h-1v2H5v-1H4v-2H3v-2H2V8h2v1h1V1z'/%3E%3Cpath fill='%23FFFDF9' d='M6 2h1v6h1V7h1v1h1V7h1v2h1v4h-1v1H6v-1H5v-2H4v-1H3V9h1v1h2V2z'/%3E%3C/svg%3E") 14 0, pointer;
+  }
+}
 #root {
   min-height: 100vh;
   display: flex;

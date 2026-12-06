@@ -286,7 +286,13 @@ Simulation results (5,000 runs):
 - Baseline win probability: ${(baseline * 100).toFixed(1)}%
 - Counterfactual win probability: ${(counterfactual * 100).toFixed(1)}%
 - Swing: ${swing > 0 ? '+' : ''}${(swing * 100).toFixed(1)}pp
-- p-value: ${swing !== 0 ? (2 * (1 - 0.5 * (1 + Math.erf(Math.abs(swing) / Math.sqrt(2 * (baseline * (1 - baseline) / 5000 + counterfactual * (1 - counterfactual) / 5000))))))).toFixed(3) : '1.000'}
+${(() => {
+        if (swing === 0) return '1.000';
+        const denom = Math.sqrt(2 * (baseline * (1 - baseline) / 5000 + counterfactual * (1 - counterfactual) / 5000));
+        const z = Math.abs(swing) / denom;
+        const p = 2 * (1 - 0.5 * (1 + Math.erf(z)));
+        return p.toFixed(3);
+      })()}
 
 Write THREE versions (80-120 words each):
 1. COMMENTATOR STYLE: Exciting, dramatic, like a TV broadcast

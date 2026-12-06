@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { GridQuestionLogo } from './GridQuestionLogo';
 
@@ -11,31 +12,31 @@ type GuideTab = 'overview' | 'edits' | 'math' | 'charts';
 export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
   const [activeTab, setActiveTab] = useState<GuideTab>('overview');
 
-  // Close on Escape key & lock background scroll while open
   useEffect(() => {
     if (!isOpen) return;
 
-    const prevOverflow = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
+
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const tabs: { id: GuideTab; label: string; step: string }[] = [
+  const tabs: { id: GuideTab; step: string; label: string }[] = [
     { id: 'overview', step: '01', label: 'How It Works' },
-    { id: 'edits', step: '02', label: 'Edit Tools' },
-    { id: 'math', step: '03', label: 'Engine & Math' },
-    { id: 'charts', step: '04', label: 'Reading Results' },
+    { id: 'edits', step: '02', label: 'Make Changes' },
+    { id: 'math', step: '03', label: 'Behind the Scenes' },
+    { id: 'charts', step: '04', label: 'Understand Results' },
   ];
 
   return (
@@ -45,7 +46,10 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
       aria-modal="true"
       aria-labelledby="how-it-works-title"
       onClick={onClose}
-      style={{ backgroundColor: 'rgba(31, 30, 28, 0.65)', backdropFilter: 'blur(2px)' }}
+      style={{
+        backgroundColor: 'rgba(31, 30, 28, 0.65)',
+        backdropFilter: 'blur(2px)',
+      }}
     >
       <div
         className="w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
@@ -57,7 +61,7 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
           boxShadow: '8px 8px 0px var(--color-primary, #DF633A)',
         }}
       >
-        {/* Modal Header */}
+        {/* Header */}
         <div
           className="flex items-center justify-between px-5 py-4 border-b-2"
           style={{
@@ -69,7 +73,7 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
             <GridQuestionLogo size={36} className="shrink-0" />
             <div>
               <span className="font-mono text-xs uppercase tracking-widest text-muted block">
-                + System Architecture & Guide +
+                A Simple Guide
               </span>
               <h2
                 id="how-it-works-title"
@@ -90,7 +94,7 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
           </button>
         </div>
 
-        {/* Navigation Tabs */}
+        {/* Tabs */}
         <div
           className="grid grid-cols-2 sm:grid-cols-4 border-b-2"
           role="tablist"
@@ -101,6 +105,7 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
         >
           {tabs.map(tab => {
             const isActive = activeTab === tab.id;
+
             return (
               <button
                 key={tab.id}
@@ -110,9 +115,13 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
                 onClick={() => setActiveTab(tab.id)}
                 className="px-3 py-3 text-left sm:text-center font-mono text-xs sm:text-sm transition-colors cursor-pointer border-b-2 sm:border-b-0 sm:border-r last:border-r-0"
                 style={{
-                  backgroundColor: isActive ? 'var(--color-bg-card, #FFFDF9)' : 'transparent',
+                  backgroundColor: isActive
+                    ? 'var(--color-bg-card, #FFFDF9)'
+                    : 'transparent',
                   borderColor: 'var(--color-border, #E5D8C0)',
-                  color: isActive ? 'var(--color-primary, #DF633A)' : 'var(--color-secondary, #3D3A35)',
+                  color: isActive
+                    ? 'var(--color-primary, #DF633A)'
+                    : 'var(--color-secondary, #3D3A35)',
                   fontWeight: isActive ? 700 : 500,
                 }}
               >
@@ -123,8 +132,10 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
           })}
         </div>
 
-        {/* Scrollable Content Body */}
+        {/* Content */}
         <div className="p-5 sm:p-7 overflow-y-auto space-y-6 text-secondary leading-relaxed">
+
+          {/* TAB 1: HOW IT WORKS */}
           {activeTab === 'overview' && (
             <>
               <div
@@ -134,306 +145,430 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
                   border: '1.5px solid var(--color-primary, #DF633A)',
                 }}
               >
-                <p className="font-semibold text-secondary mb-1">
-                  Think of this app as a parallel-universe simulator for IPL chases.
-                </p>
+                <h3 className="font-bold text-base mb-2">
+                  What exactly does this app do?
+                </h3>
                 <p className="text-sm">
-                  Instead of guessing what might have happened after a dropped catch, a
-                  controversial wicket, or a bowling change, the engine rewinds the real
-                  Cricsheet ball-by-ball scorecard, applies your edit, and plays out the
-                  remaining deliveries <strong>5,000 times</strong> to measure how often
-                  the chasing team wins[cite: 1].
+                  Ever wondered what would have happened if a player hadn't
+                  dropped that catch? Or if a batter had hit a six instead of
+                  getting out?
+                </p>
+                <p className="text-sm mt-2">
+                  This app lets you change moments from real IPL matches and
+                  see how things might have turned out differently. Think of
+                  it as going back in time and changing one decision!
                 </p>
               </div>
 
-              {/* 4-Stage Pipeline */}
               <div className="space-y-3">
                 <h3 className="font-mono text-xs uppercase tracking-wider text-primary font-bold">
-                  End-to-End Simulation Pipeline
+                  How does it work?
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="card p-4">
-                    <div className="font-mono text-xs font-bold text-primary mb-1">
-                      STAGE 1 · HISTORICAL REPLAY
+                    <div className="font-mono text-xs font-bold text-primary mb-2">
+                      STEP 1 · GO BACK IN TIME
                     </div>
+                    <h4 className="font-bold mb-1">Replay the real match</h4>
                     <p className="text-sm">
-                      Every delivery <em>before</em> your earliest edit is replayed
-                      deterministically using what actually happened in the real match—so
-                      the score, wickets lost, batters at the crease, and bowler overs
-                      match reality up to that exact ball[cite: 1].
+                      First, the app remembers everything that actually
+                      happened before the moment you want to change.
+                      The score, wickets, players and overs all stay exactly
+                      the same.
                     </p>
                   </div>
 
                   <div className="card p-4">
-                    <div className="font-mono text-xs font-bold text-primary mb-1">
-                      STAGE 2 · COUNTERFACTUAL INJECTION
+                    <div className="font-mono text-xs font-bold text-primary mb-2">
+                      STEP 2 · CHANGE SOMETHING
                     </div>
+                    <h4 className="font-bold mb-1">Create your own version</h4>
                     <p className="text-sm">
-                      At your edited delivery (or lineup swap), the engine overrides the
-                      match state—changing runs, saving a dismissed batter, adding a
-                      wicket, or swapping players—and updates strike rotation and the
-                      required run rate[cite: 1].
+                      Now you can change a ball, save a batter from getting
+                      out, add a wicket or replace a player. Everything
+                      after that moment follows your changes.
                     </p>
                   </div>
 
                   <div className="card p-4">
-                    <div className="font-mono text-xs font-bold text-primary mb-1">
-                      STAGE 3 · 10,000 MONTE CARLO RUNS
+                    <div className="font-mono text-xs font-bold text-primary mb-2">
+                      STEP 3 · PLAY IT AGAIN
                     </div>
+                    <h4 className="font-bold mb-1">Run 10,000 simulations</h4>
                     <p className="text-sm">
-                      Inside a background Web Worker (so the UI never freezes), the engine
-                      runs <strong>5,000 Baseline simulations</strong> (original timeline)
-                      and <strong>5,000 Edited simulations</strong> (your timeline) ball
-                      by ball until a team wins, gets bowled out, or finishes 20 overs[cite: 1].
+                      The app plays out the rest of the match 10,000 times:
+                      5,000 times with the original events and 5,000 times
+                      with your changes. Each game can have a different
+                      outcome, just like real cricket!
                     </p>
                   </div>
 
                   <div className="card p-4">
-                    <div className="font-mono text-xs font-bold text-primary mb-1">
-                      STAGE 4 · CAUSAL SWING VERDICT
+                    <div className="font-mono text-xs font-bold text-primary mb-2">
+                      STEP 4 · COMPARE THE RESULTS
                     </div>
+                    <h4 className="font-bold mb-1">See what changed</h4>
                     <p className="text-sm">
-                      By pairing both timelines with identical random number streams
-                      (<strong>Common Random Numbers</strong>), random luck cancels out—isolating
-                      the true net win-probability swing caused by your edit[cite: 1].
+                      Finally, the app compares both versions and tells you
+                      whether your change helped or hurt the chasing team's
+                      chances of winning.
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Why 5,000 Simulations */}
               <div className="card p-4" style={{ backgroundColor: 'var(--color-bg, #FAF4E8)' }}>
-                <h4 className="font-mono text-xs uppercase tracking-wider font-bold text-secondary mb-1.5">
-                  Why run 5,000 simulations instead of 1?
-                </h4>
+                <h4 className="font-bold mb-2">Why play the match 10,000 times?</h4>
                 <p className="text-sm">
-                  Cricket has variance: an inside edge can miss the stumps or hit them; a
-                  lofted drive can clear the rope or find deep mid-wicket. Playing the
-                  remainder of the match 5,000 times turns single-game luck into a reliable
-                  probability distribution—showing not just <em>who</em> wins most often,
-                  but by how many wickets or runs[cite: 1].
+                  Because cricket is unpredictable! A batter might hit a six
+                  in one game and get caught in another. Running the match
+                  thousands of times helps us understand the overall chances
+                  of winning instead of relying on just one lucky or unlucky
+                  result.
+                </p>
+                <p className="text-sm mt-2 font-semibold">
+                  In short: We don't predict exactly what will happen.
+                  We calculate what is most likely to happen.
                 </p>
               </div>
             </>
           )}
 
+          {/* TAB 2: MAKE CHANGES */}
           {activeTab === 'edits' && (
             <>
               <p className="text-sm">
-                Click any delivery chip on the match timeline (or open the player swap
-                drawer) to queue counterfactual changes[cite: 1]. You can stack multiple edits across
-                different overs and run them all together[cite: 1].
+                Click on any ball in the match timeline or open the player
+                replacement option. You can make one change or combine
+                multiple changes to create your dream alternate match.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="card-elevated p-4">
                   <span className="badge badge-primary font-mono text-xs mb-2 inline-block">
-                    CHANGE_BALL
+                    CHANGE A BALL
                   </span>
-                  <h3 className="font-bold text-base mb-1">Change Ball Outcome</h3>
+                  <h3 className="font-bold text-base mb-1">What if that ball went differently?</h3>
                   <p className="text-sm">
-                    Turn any delivery into a dot, 1, 2, 3, 4, 6, wicket, wide, or no-ball[cite: 1].
-                    Wides and no-balls add 1 extra run without consuming a legal ball—and a
-                    no-ball automatically turns the next delivery into a Free Hit[cite: 1].
+                    Turn a dot ball into a six, a four into a single, or even
+                    make a batter get out. You can also change a delivery
+                    into a wide or no-ball.
+                  </p>
+                  <p className="text-sm mt-2 text-muted">
+                    Example: What if Dhoni had hit a six instead of a single?
                   </p>
                 </div>
 
                 <div className="card-elevated p-4">
                   <span className="badge badge-success font-mono text-xs mb-2 inline-block">
-                    REPRIEVE
+                    SAVE A BATTER
                   </span>
-                  <h3 className="font-bold text-base mb-1">Reprieve a Dismissed Batter</h3>
+                  <h3 className="font-bold text-base mb-1">What if that catch was dropped?</h3>
                   <p className="text-sm">
-                    Imagine a dropped catch or an overturned LBW[cite: 1]. The batter stays at the
-                    crease with 0–6 runs scored on that ball, keeping their batting order
-                    intact for the rest of the chase[cite: 1].
+                    Give a dismissed batter another chance. They stay at the
+                    crease instead of walking back to the dressing room.
+                  </p>
+                  <p className="text-sm mt-2 text-muted">
+                    Example: What if Kohli survived that LBW decision?
                   </p>
                 </div>
 
                 <div className="card-elevated p-4">
                   <span className="badge badge-error font-mono text-xs mb-2 inline-block">
-                    ADD_WICKET
+                    ADD A WICKET
                   </span>
-                  <h3 className="font-bold text-base mb-1">Force a Wicket</h3>
+                  <h3 className="font-bold text-base mb-1">What if another wicket fell?</h3>
                   <p className="text-sm">
-                    Dismiss the current striker on a ball they originally survived[cite: 1]. The
-                    next batter in the lineup walks in immediately (and if wickets reach 10,
-                    the innings ends all-out on the spot)[cite: 1].
+                    Get a batter out on a ball they originally survived.
+                    The next batter comes in, and the innings continues
+                    unless the team loses all 10 wickets.
                   </p>
                 </div>
 
                 <div className="card-elevated p-4">
                   <span className="badge badge-warning font-mono text-xs mb-2 inline-block">
-                    SWAP_PLAYER
+                    CHANGE A PLAYER
                   </span>
-                  <h3 className="font-bold text-base mb-1">Swap Batter or Bowler</h3>
+                  <h3 className="font-bold text-base mb-1">What if someone else played?</h3>
                   <p className="text-sm">
-                    Substitute a different batter or bowler from the start of the innings or
-                    from a chosen delivery onward—substituting their historical phase-by-phase
-                    scoring or bowling profile into every remaining ball[cite: 1].
+                    Replace a batter or bowler with another player. The app
+                    uses the replacement player's past IPL performance to
+                    work out how they might have performed.
+                  </p>
+                  <p className="text-sm mt-2 text-muted">
+                    Example: What if Bumrah bowled instead of another bowler
+                    in the final overs?
                   </p>
                 </div>
               </div>
 
               <div className="card p-4" style={{ backgroundColor: 'var(--color-bg, #FAF4E8)' }}>
-                <h4 className="font-mono text-xs uppercase tracking-wider font-bold mb-1">
-                  Cricket Rules Enforced Automatically
+                <h4 className="font-bold mb-2">
+                  Don't worry, cricket rules still apply!
                 </h4>
-                <ul className="text-sm list-disc pl-5 space-y-1">
+                <p className="text-sm mb-2">
+                  The app understands the basic rules of cricket and follows
+                  them automatically:
+                </p>
+                <ul className="text-sm list-disc pl-5 space-y-2">
                   <li>
-                    <strong>Strike Rotation:</strong> Batters cross ends on odd runs (1, 3),
-                    when a non-free-hit wicket falls, and at the end of every 6-ball over[cite: 1].
+                    <strong>Changing ends:</strong> Batters switch ends after
+                    an odd number of runs and at the end of an over.
                   </li>
                   <li>
-                    <strong>Bowler Constraints:</strong> No bowler can bowl consecutive overs
-                    or exceed 4 overs; if a simulated chase deviates from the recorded
-                    bowling plan in the death overs (16–20), the engine weights top
-                    death-economy specialists[cite: 1].
+                    <strong>Bowling rules:</strong> A bowler cannot bowl
+                    consecutive overs or more than 4 overs in an IPL innings.
                   </li>
                   <li>
-                    <strong>Free Hits:</strong> After a no-ball, dismissal probability drops
-                    to a 2% run-out rate, redistributing the remaining chance across scoring
-                    shots[cite: 1].
+                    <strong>Wide and no-ball:</strong> These give the batting
+                    team an extra run without using up a legal delivery.
+                    A no-ball also gives the batter a Free Hit next.
+                  </li>
+                  <li>
+                    <strong>Match ends:</strong> The simulation stops when
+                    the team wins, loses all 10 wickets or runs out of overs.
                   </li>
                 </ul>
               </div>
             </>
           )}
 
+          {/* TAB 3: BEHIND THE SCENES */}
           {activeTab === 'math' && (
             <>
-              <p className="text-sm">
-                For every simulated delivery, the engine calculates custom probabilities across
-                11 outcomes (<code>dot, 1, 2, 3, 4, 6, wicket, wide, noball, bye, legbye</code>)[cite: 1]
-                using five statistical steps:
-              </p>
+              <div
+                className="p-4 rounded"
+                style={{
+                  backgroundColor: 'var(--color-primary-light, #FDF3ED)',
+                  border: '1.5px solid var(--color-primary, #DF633A)',
+                }}
+              >
+                <h3 className="font-bold mb-2">
+                  So, how does the app know what might happen next?
+                </h3>
+                <p className="text-sm">
+                  It doesn't just pick random numbers! It looks at how players
+                  have actually performed in the IPL, considers the match
+                  situation and uses that information to create realistic
+                  possible outcomes.
+                </p>
+              </div>
 
               <div className="space-y-3">
                 <div className="card p-4">
-                  <h3 className="font-mono text-xs font-bold uppercase text-primary mb-1">
-                    1. Strict No-Hindsight History
+                  <h3 className="font-bold text-base mb-2">
+                    1. It only looks at past performance
                   </h3>
                   <p className="text-sm">
-                    When simulating a match from season <em>S</em> (e.g., 2016), the engine
-                    aggregates player stats <strong>only from seasons strictly before <em>S</em></strong>{' '}
-                    (2008–2015), split by phase (Powerplay 1–6, Middle 7–15, Death 16–20) and
-                    role (batting vs. bowling)[cite: 1]. Future career peaks never leak into past matches[cite: 1].
+                    Imagine we're recreating a match from 2016. The app only
+                    looks at player performances from 2008 to 2015.
+                    It doesn't use anything that happened after 2016.
+                  </p>
+                  <p className="text-sm mt-2 text-muted">
+                    Why? Because we shouldn't know the future when recreating
+                    the past!
                   </p>
                 </div>
 
                 <div className="card p-4">
-                  <h3 className="font-mono text-xs font-bold uppercase text-primary mb-1">
-                    2. Empirical Bayes Shrinkage (k = 60)
-                  </h3>
-                  <p className="text-sm mb-2">
-                    To stop small sample sizes (e.g., a batter hitting two sixes in 5 career
-                    balls) from creating unrealistic 40% boundary rates, raw counts are smoothed
-                    toward the IPL league average using 60 pseudo-balls of prior weight[cite: 1]:
-                  </p>
-                  <div
-                    className="font-mono text-xs p-2.5 rounded overflow-x-auto"
-                    style={{ backgroundColor: 'var(--color-bg, #FAF4E8)' }}
-                  >
-                    rate(outcome) = (playerCount + 60 × leagueRate) / (totalBalls + 60)
-                  </div>
-                </div>
-
-                <div className="card p-4">
-                  <h3 className="font-mono text-xs font-bold uppercase text-primary mb-1">
-                    3. Log5 / Odds-Ratio Matchup Blending
-                  </h3>
-                  <p className="text-sm mb-2">
-                    The batter’s shrunk rate <em>B</em> and bowler’s shrunk rate <em>W</em> are
-                    combined relative to the league baseline <em>L</em> conditioned on both the
-                    match phase and current wickets-in-hand bucket (9–10 down to 1–2):
-                  </p>
-                  <div
-                    className="font-mono text-xs p-2.5 rounded overflow-x-auto"
-                    style={{ backgroundColor: 'var(--color-bg, #FAF4E8)' }}
-                  >
-                    P(outcome) ∝ [ B(outcome | batter, phase) × W(outcome | bowler, phase) ] / L(outcome | phase, wicketsInHand)
-                  </div>
-                </div>
-
-                <div className="card p-4">
-                  <h3 className="font-mono text-xs font-bold uppercase text-primary mb-1">
-                    4. Chase Pressure & Common Random Numbers (CRN)
+                  <h3 className="font-bold text-base mb-2">
+                    2. It doesn't judge players on too few balls
                   </h3>
                   <p className="text-sm">
-                    When chase pressure is active, Required Run Rate (RRR) buckets scale up
-                    boundaries and wickets under high scoreboard pressure[cite: 1]. Finally, paired{' '}
-                    <code>Mulberry32</code> PRNG seeds (<code>seed + i × 1000</code>) feed the
-                    exact same random stream into baseline iteration <em>i</em> and edited
-                    iteration <em>i</em>, slashing Monte Carlo noise by ~10×[cite: 1].
+                    Imagine a batter hits two sixes in just five balls.
+                    Does that mean they'll hit sixes almost every time?
+                    Of course not!
+                  </p>
+                  <p className="text-sm mt-2">
+                    So the app balances a player's personal record with the
+                    average IPL performance. This prevents a few lucky balls
+                    from making someone look unrealistically good or bad.
                   </p>
                 </div>
+
+                <div className="card p-4">
+                  <h3 className="font-bold text-base mb-2">
+                    3. It considers who's batting and who's bowling
+                  </h3>
+                  <p className="text-sm">
+                    A great batter facing a great bowler is very different
+                    from facing an inexperienced bowler. The app considers
+                    both players' records before deciding what might happen.
+                  </p>
+                  <p className="text-sm mt-2">
+                    It also understands the difference between the Powerplay,
+                    middle overs and death overs.
+                  </p>
+                </div>
+
+                <div className="card p-4">
+                  <h3 className="font-bold text-base mb-2">
+                    4. It understands match pressure
+                  </h3>
+                  <p className="text-sm">
+                    Chasing 60 runs in 10 overs is very different from chasing
+                    60 runs in the final 3 overs!
+                  </p>
+                  <p className="text-sm mt-2">
+                    The app considers the required run rate, wickets remaining
+                    and overs left. When the pressure increases, the chances
+                    of taking risks and hitting boundaries can change too.
+                  </p>
+                </div>
+
+                <div className="card p-4">
+                  <h3 className="font-bold text-base mb-2">
+                    5. Both versions get a fair comparison
+                  </h3>
+                  <p className="text-sm">
+                    Imagine testing two players in exactly the same weather
+                    and pitch conditions. That makes the comparison fairer.
+                  </p>
+                  <p className="text-sm mt-2">
+                    The app uses the same random events for both the original
+                    match and your edited match. This helps us understand
+                    whether your change actually made a difference, rather
+                    than just getting lucky.
+                  </p>
+                </div>
+              </div>
+
+              <div className="card p-4" style={{ backgroundColor: 'var(--color-bg, #FAF4E8)' }}>
+                <h4 className="font-bold mb-1">The important thing to remember</h4>
+                <p className="text-sm">
+                  The app is not guessing the future or claiming to know
+                  exactly what a player would have done. It's using real
+                  historical IPL data to calculate thousands of possible
+                  outcomes.
+                </p>
               </div>
             </>
           )}
 
+          {/* TAB 4: UNDERSTAND RESULTS */}
           {activeTab === 'charts' && (
             <>
-              <p className="text-sm">
-                Once all 10,000 simulations finish, the results dashboard summarizes how your
-                counterfactual timeline compares against the original match state[cite: 1]:
-              </p>
+              <div
+                className="p-4 rounded"
+                style={{
+                  backgroundColor: 'var(--color-primary-light, #FDF3ED)',
+                  border: '1.5px solid var(--color-primary, #DF633A)',
+                }}
+              >
+                <h3 className="font-bold mb-2">
+                  You've run the simulation. Now what?
+                </h3>
+                <p className="text-sm">
+                  The results show how the original match compares with your
+                  alternate version. Here's how to understand everything
+                  without needing a statistics degree!
+                </p>
+              </div>
 
               <div className="space-y-3">
                 <div className="card p-4">
-                  <h3 className="font-bold text-base text-primary mb-1">
-                    Baseline vs. Edited Win Probability & Net Swing (pp)
+                  <h3 className="font-bold text-base text-primary mb-2">
+                    1. Win Probability
                   </h3>
                   <p className="text-sm">
-                    <strong>Original Win Prob</strong> is the chasing team’s mathematical
-                    win rate across 5,000 simulations <em>without</em> your edit (stripping
-                    away hindsight)[cite: 1]. <strong>New Win Prob</strong> is their win rate across
-                    5,000 simulations <em>with</em> your edit[cite: 1]. <strong>Swing</strong> is the
-                    difference in percentage points (<code>Edited − Baseline</code>)[cite: 1].
+                    This tells you how often the chasing team won out of
+                    5,000 attempts.
+                  </p>
+                  <div className="mt-3 p-3 rounded" style={{ backgroundColor: 'var(--color-bg, #FAF4E8)' }}>
+                    <p className="text-sm font-mono font-bold">Example:</p>
+                    <p className="text-sm">Original match: 40% chance of winning</p>
+                    <p className="text-sm">Your version: 60% chance of winning</p>
+                    <p className="text-sm font-semibold mt-2">
+                      Your change improved the team's chances by 20 percentage
+                      points!
+                    </p>
+                  </div>
+                </div>
+
+                <div className="card p-4">
+                  <h3 className="font-bold text-base text-primary mb-2">
+                    2. Net Win Probability Change
+                  </h3>
+                  <p className="text-sm">
+                    This is simply the difference between the two win
+                    probabilities.
+                  </p>
+                  <ul className="text-sm list-disc pl-5 mt-2 space-y-1">
+                    <li>Positive number = Your change helped.</li>
+                    <li>Negative number = Your change hurt.</li>
+                    <li>Close to zero = Your change made little difference.</li>
+                  </ul>
+                </div>
+
+                <div className="card p-4">
+                  <h3 className="font-bold text-base text-primary mb-2">
+                    3. Confidence Interval & P-Value
+                  </h3>
+                  <p className="text-sm">
+                    These help us understand whether the change is likely
+                    meaningful or could just be random luck.
+                  </p>
+                  <p className="text-sm mt-2">
+                    Think of it this way: if the result changes by just 1%,
+                    that might be normal variation. But if the improvement is
+                    large and consistent, we have stronger evidence that
+                    your change mattered.
+                  </p>
+                  <p className="text-sm mt-2 text-muted">
+                    A 95% confidence interval gives a range of uncertainty.
+                    A p-value below 0.05 is commonly treated as evidence
+                    that the observed difference is statistically meaningful.
                   </p>
                 </div>
 
                 <div className="card p-4">
-                  <h3 className="font-bold text-base text-primary mb-1">
-                    95% Confidence Interval & P-Value
+                  <h3 className="font-bold text-base text-primary mb-2">
+                    4. Final Score & Match Outcomes
                   </h3>
                   <p className="text-sm">
-                    Because Monte Carlo simulation relies on finite random sampling, the{' '}
-                    <strong>95% Confidence Interval</strong> shows the statistical margin of
-                    error around the swing, while the two-tailed <strong>P-Value</strong> tests
-                    whether the shift is statistically meaningful (<code>p &lt; 0.05</code>) or
-                    indistinguishable from simulation noise[cite: 1].
+                    See the different ways your alternate match could end:
+                  </p>
+                  <ul className="text-sm list-disc pl-5 mt-2 space-y-1">
+                    <li>How many runs teams scored.</li>
+                    <li>How many wickets they had left when they won.</li>
+                    <li>How many runs they lost by.</li>
+                  </ul>
+                  <p className="text-sm mt-2">
+                    This helps you understand not just who won, but how
+                    comfortably they won or lost.
                   </p>
                 </div>
 
                 <div className="card p-4">
-                  <h3 className="font-bold text-base text-primary mb-1">
-                    Outcome & Final Score Distributions
+                  <h3 className="font-bold text-base text-primary mb-2">
+                    5. Sample Match Timelines
                   </h3>
                   <p className="text-sm">
-                    Breaks down all 5,000 counterfactual endings into histograms: final total
-                    scores reached, wins grouped by wickets remaining, and losses grouped by run
-                    deficit (<code>1–5</code>, <code>6–10</code>, <code>11–20</code>,{' '}
-                    <code>20+</code> runs short)[cite: 1].
+                    These graphs show 40 examples of how different simulated
+                    chases played out, ball by ball.
+                  </p>
+                  <p className="text-sm mt-2">
+                    The horizontal line represents the target. You can see
+                    which teams reached it early and which ones struggled
+                    along the way.
                   </p>
                 </div>
+              </div>
 
-                <div className="card p-4">
-                  <h3 className="font-bold text-base text-primary mb-1">
-                    Sample Cumulative Run Trajectories
-                  </h3>
-                  <p className="text-sm">
-                    Plots 40 individual simulated chases ball-by-ball against the horizontal
-                    target line—letting you visually see how often the chase crosses the
-                    target early versus stalling under wicket collapses[cite: 1].
-                  </p>
-                </div>
+              <div className="card p-4" style={{ backgroundColor: 'var(--color-bg, #FAF4E8)' }}>
+                <h4 className="font-bold mb-1">One last thing!</h4>
+                <p className="text-sm">
+                  These results are based on mathematical simulations, not
+                  actual alternate match results. They show what could have
+                  happened, not what definitely would have happened.
+                </p>
               </div>
             </>
           )}
         </div>
 
-        {/* Modal Footer */}
+        {/* Footer */}
         <div
           className="flex items-center justify-between px-5 py-3.5 border-t-2"
           style={{
@@ -442,8 +577,9 @@ export function HowItWorksOverlay({ isOpen, onClose }: HowItWorksOverlayProps) {
           }}
         >
           <span className="font-mono text-xs text-muted">
-            5,000 Baseline + 5,000 Counterfactual · Cricsheet Data
+            10,000 Simulations · IPL Historical Data
           </span>
+
           <button
             type="button"
             onClick={onClose}
