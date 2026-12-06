@@ -17,7 +17,7 @@ export function RewriteSheet({
   editType,
   onEditTypeChange,
   onSubmit,
-  onCancel
+  onCancel,
 }: RewriteSheetProps) {
   const [newOutcome, setNewOutcome] = useState('dot');
   const [isOpen, setIsOpen] = useState(false);
@@ -51,7 +51,7 @@ export function RewriteSheet({
   };
 
   const handleSubmit = () => {
-    const edit: Edit = {
+    const edit: any = {
       type: editType,
       ballIndex,
     };
@@ -63,12 +63,27 @@ export function RewriteSheet({
     onSubmit(edit);
   };
 
-  // Render as bottom sheet on mobile, side panel on desktop
+  // Shared active terracotta selection styling matching the site's retro cards
+  const getSelectableCardStyle = (isSelected: boolean): React.CSSProperties =>
+    isSelected
+      ? {
+          backgroundColor: 'rgba(223, 99, 58, 0.12)',
+          border: '2px solid #DF633A',
+          boxShadow: '3px 3px 0px #DF633A',
+        }
+      : {
+          backgroundColor: '#FFFDF9',
+          border: '1.5px solid #E5D8C0',
+          boxShadow: '3px 3px 0px #E5D8C0',
+        };
+
   return (
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-[var(--z-modal-backdrop)] transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 z-[var(--z-modal-backdrop)] transition-opacity ${
+          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
         style={{ background: 'rgba(0,0,0,0.5)' }}
         onClick={onCancel}
         aria-hidden="true"
@@ -77,7 +92,9 @@ export function RewriteSheet({
       {/* Sheet - Bottom on mobile, Side on desktop */}
       <div
         className={`fixed z-[var(--z-modal)] transition-all duration-200 ease-out ${
-          isOpen ? 'opacity-100 translate-y-0 translate-x-0' : 'opacity-0 translate-y-full translate-x-full'
+          isOpen
+            ? 'opacity-100 translate-y-0 translate-x-0'
+            : 'opacity-0 translate-y-full translate-x-full'
         } md:translate-y-0 md:right-0 md:top-0 md:h-full md:w-96 max-w-full`}
         role="dialog"
         aria-modal="true"
@@ -86,14 +103,17 @@ export function RewriteSheet({
         <div className="side-drawer flex flex-col max-h-[90vh] md:max-h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-[var(--color-border)] sticky top-0 z-10 bg-[var(--color-bg-card)]">
-            <h2 id="rewrite-sheet-title" className="text-heading font-bold">Rewrite Moment</h2>
-            <button
-              onClick={onCancel}
-              className="btn-ghost p-2"
-              aria-label="Close"
-            >
+            <h2 id="rewrite-sheet-title" className="text-heading font-bold">
+              Rewrite Moment
+            </h2>
+            <button onClick={onCancel} className="btn-ghost p-2" aria-label="Close">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -102,18 +122,34 @@ export function RewriteSheet({
           <div className="flex-1 overflow-y-auto p-4 space-y-6">
             {/* Ball Context */}
             {ball && (
-              <div className="card card-interactive p-4 animate-fade-in-up" style={{ borderLeft: `3px solid ${battingColors.primary}` }}>
+              <div
+                className="card p-4 animate-fade-in-up"
+                style={{ borderLeft: `3px solid ${battingColors.primary}` }}
+              >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-caption font-semibold text-muted uppercase tracking-wider font-brand">Ball {ball.over}.{ball.ball}</span>
+                  <span className="text-caption font-semibold text-muted uppercase tracking-wider font-brand">
+                    Ball {ball.over}.{ball.ball}
+                  </span>
                   <span className="badge badge-primary px-2 py-1 text-caption">{bowlerName}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
-                    <p className="text-caption text-muted uppercase tracking-wider font-brand">Batter</p>
+                    <p className="text-caption text-muted uppercase tracking-wider font-brand">
+                      Batter
+                    </p>
                     <p className="font-semibold text-primary text-sm">{batterName}</p>
                   </div>
-                  <div className="w-10 h-10 rounded-[4px] flex items-center justify-center text-white font-bold text-sm" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
-                    {batterName.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                  <div
+                    className="w-10 h-10 rounded-[4px] flex items-center justify-center text-white font-bold text-sm"
+                    style={{
+                      background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})`,
+                    }}
+                  >
+                    {batterName
+                      .split(' ')
+                      .map(n => n[0])
+                      .join('')
+                      .slice(0, 2)}
                   </div>
                 </div>
                 <div className="mt-2 flex items-center gap-2 text-caption">
@@ -127,52 +163,113 @@ export function RewriteSheet({
 
             {/* Edit Type Selector */}
             <div className="animate-fade-in-up">
-              <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider font-brand">Edit Mode</label>
-              <div className="grid grid-cols-3 gap-3">
-                {([
-                  { type: 'change_ball' as EditType, label: 'Change Outcome', desc: 'Pick new result', icon: '✏️' },
-                  { type: 'reprieve' as EditType, label: 'Reprieve', desc: 'Save batter', icon: '🛡️' },
-                  { type: 'add_wicket' as EditType, label: 'Add Wicket', desc: 'Force dismissal', icon: '🎯' },
-                ]).map(({ type, label, desc, icon }) => (
-                  <button
-                    key={type}
-                    onClick={() => onEditTypeChange(type)}
-                    className={`card card-interactive p-4 text-left text-center transition-all ${editType === type ? 'border-primary shadow-primary' : ''}`}
-                  >
-                    <div className="text-2xl mb-1">{icon}</div>
-                    <div className="font-semibold text-primary text-sm">{label}</div>
-                    <div className="text-caption text-muted mt-1">{desc}</div>
-                  </button>
-                ))}
+              <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider font-brand">
+                Edit Mode
+              </label>
+              <div className="grid grid-cols-3 gap-2.5">
+                {(
+                  [
+                    {
+                      type: 'change_ball' as EditType,
+                      label: 'Change Outcome',
+                      desc: 'Pick new result',
+                      icon: '✏️',
+                    },
+                    {
+                      type: 'reprieve' as EditType,
+                      label: 'Reprieve',
+                      desc: 'Save batter',
+                      icon: '🛡️',
+                    },
+                    {
+                      type: 'add_wicket' as EditType,
+                      label: 'Add Wicket',
+                      desc: 'Force dismissal',
+                      icon: '🎯',
+                    },
+                  ] as const
+                ).map(({ type, label, desc, icon }) => {
+                  const isSelected = editType === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => onEditTypeChange(type)}
+                      aria-pressed={isSelected}
+                      style={getSelectableCardStyle(isSelected)}
+                      className="rounded-[2px] p-3 text-center transition-all duration-150 cursor-pointer active:translate-x-[1px] active:translate-y-[1px] hover:border-[#DF633A]"
+                    >
+                      <div className="text-2xl mb-1">{icon}</div>
+                      <div
+                        className={`font-semibold text-sm ${
+                          isSelected ? 'text-[#B54925]' : 'text-primary'
+                        }`}
+                      >
+                        {label}
+                      </div>
+                      <div className="text-caption text-muted mt-1">{desc}</div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Type-specific options */}
             {editType === 'change_ball' && (
               <div className="space-y-3 animate-fade-in-up">
-                <label className="block text-caption font-semibold text-muted mb-2 uppercase tracking-wider font-brand">New Outcome</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {OUTCOMES.map(o => (
-                    <button
-                      key={o.value}
-                      onClick={() => setNewOutcome(o.value)}
-                      className={`card card-interactive p-3 text-center text-sm transition-all font-mono ${newOutcome === o.value ? 'border-primary shadow-primary' : ''}`}
-                      title={o.desc}
-                    >
-                      <div className="font-semibold">{o.label}</div>
-                      <div className="text-caption text-muted mt-1">{o.runs === 0 ? '0 runs' : o.runs === 1 ? '1 run' : o.runs + ' runs'}</div>
-                    </button>
-                  ))}
+                <label className="block text-caption font-semibold text-muted mb-2 uppercase tracking-wider font-brand">
+                  New Outcome
+                </label>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {OUTCOMES.map(o => {
+                    const isSelected = newOutcome === o.value;
+                    return (
+                      <button
+                        key={o.value}
+                        type="button"
+                        onClick={() => setNewOutcome(o.value)}
+                        aria-pressed={isSelected}
+                        style={getSelectableCardStyle(isSelected)}
+                        className="rounded-[2px] p-3 text-center text-sm transition-all duration-150 font-mono cursor-pointer active:translate-x-[1px] active:translate-y-[1px] hover:border-[#DF633A]"
+                        title={o.desc}
+                      >
+                        <div
+                          className={`font-bold ${
+                            isSelected ? 'text-[#B54925]' : 'text-[#1F1E1C]'
+                          }`}
+                        >
+                          {o.label}
+                        </div>
+                        <div
+                          className={`text-caption mt-1 ${
+                            isSelected ? 'text-[#B54925]/80 font-semibold' : 'text-muted'
+                          }`}
+                        >
+                          {o.runs === 0 ? '0 runs' : o.runs === 1 ? '1 run' : o.runs + ' runs'}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             {editType === 'reprieve' && (
-              <div className="card p-4 card-interactive animate-fade-in-up" style={{ borderLeft: '4px solid var(--color-warning)' }}>
+              <div
+                className="card p-4 animate-fade-in-up"
+                style={{ borderLeft: '4px solid var(--color-warning)' }}
+              >
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-[4px] flex items-center justify-center flex-shrink-0" style={{ background: 'var(--color-warning-light)' }}>
+                  <div
+                    className="w-8 h-8 rounded-[4px] flex items-center justify-center flex-shrink-0"
+                    style={{ background: 'var(--color-warning-light)' }}
+                  >
                     <svg className="w-5 h-5 text-warning" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                      <path
+                        fillRule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </div>
                   <div className="flex-1">
@@ -188,19 +285,34 @@ export function RewriteSheet({
             )}
 
             {editType === 'add_wicket' && (
-              <div className="card p-4 card-interactive animate-fade-in-up" style={{ borderLeft: '4px solid var(--color-error)' }}>
+              <div
+                className="card p-4 animate-fade-in-up"
+                style={{ borderLeft: '4px solid var(--color-error)' }}
+              >
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-[4px] flex items-center justify-center flex-shrink-0" style={{ background: 'var(--color-error-light)' }}>
+                  <div
+                    className="w-8 h-8 rounded-[4px] flex items-center justify-center flex-shrink-0"
+                    style={{ background: 'var(--color-error-light)' }}
+                  >
                     <svg className="w-5 h-5 text-error" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </div>
                   <div className="flex-1">
                     <p className="font-semibold text-error text-sm">Add Wicket (Dismissal)</p>
                     <p className="text-sm text-secondary mt-1">
-                      {ball?.wicket
-                        ? `⚠ This ball already has a wicket.`
-                        : `Current batter <strong className="text-primary">${batterName}</strong> will be dismissed. Next batter comes in.`}
+                      {ball?.wicket ? (
+                        `⚠ This ball already has a wicket.`
+                      ) : (
+                        <>
+                          Current batter <strong className="text-primary">{batterName}</strong> will
+                          be dismissed. Next batter comes in.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -217,7 +329,8 @@ export function RewriteSheet({
                 Apply &amp; Add to List
               </button>
               <p className="text-caption text-muted text-center mt-2">
-                Your edit will be added to the pending changes list. Add more edits, then run simulation.
+                Your edit will be added to the pending changes list. Add more edits, then run
+                simulation.
               </p>
             </div>
           </div>
