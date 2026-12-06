@@ -43,127 +43,102 @@ export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }
   const swingPercent = Math.abs(results.swing * 100)
   const isSignificant = results.pValue < 0.05
   const swingDirection = results.swing > 0 ? 'INCREASED' : 'DENTED'
+  const isPositiveSwing = results.swing > 0
 
   return (
     <div className="space-y-5 animate-fade-in-up">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-down">
         <div>
-          <h1 className="arcade-title mb-1">SIMULATION COMPLETE</h1>
-          <p className="text-gray-300 text-sm uppercase tracking-wider">
-            {match.team1} VS {match.team2} • TARGET {match.target}
+          <h1 className="text-heading font-bold mb-1 font-brand">Simulation Complete</h1>
+          <p className="text-body text-secondary uppercase tracking-wider font-brand">
+            {match.team1} vs {match.team2} • Target {match.target}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <button onClick={onNewEdit} className="btn-secondary text-sm">[NEW EDIT]</button>
-          <button onClick={onBackToPicker} className="btn-secondary text-sm">[BACK TO MATCHES]</button>
+          <button onClick={onNewEdit} className="btn-secondary text-sm">New Edit</button>
+          <button onClick={onBackToPicker} className="btn-secondary text-sm">Back to Matches</button>
         </div>
       </div>
 
       {/* Swing Summary Card */}
-      <div className={`card p-5 hover-lift ${results.swing > 0 ? 'border-neon-green' : 'border-neon-magenta'} animate-slide-in-right`}
-           style={{
-             background: results.swing > 0
-               ? 'linear-gradient(135deg, #001a00 0%, #003300 100%)'
-               : 'linear-gradient(135deg, #2d0000 0%, #3d0000 100%)',
-             borderWidth: '3px'
-           }}>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
-          <div className="text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-1 text-xs text-gray-400 mb-2 uppercase tracking-wider">
-              BASELINE WIN PROBABILITY
-            </div>
-            <div className="arcade-title text-xl text-neon-cyan">
+      <div className={`card card-elevated p-5 hover-lift animate-slide-in-right ${isPositiveSwing ? 'border-success' : 'border-error'}`}>
+        <div className="stats-grid">
+          <div className="stat-card">
+            <div className="stat-label text-caption text-muted uppercase tracking-wider font-brand">Baseline Win Probability</div>
+            <div className="stat-value text-primary font-bold font-brand">
               {(results.baseline.winProb * 100).toFixed(1)}%
             </div>
           </div>
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full h-1" style={{ background: 'linear-gradient(90deg, transparent, rgba(0,255,204,0.3), transparent)' }} />
-            </div>
-            <div className="relative flex items-center justify-center">
-              <div className="flex items-center gap-4">
-                <div className="w-20 h-20 rounded border-4 flex items-center justify-center shadow-[8px_8px_0_rgba(0,0,0,0.5)] hover-lift"
-                     style={{
-                       background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                       borderColor: results.swing > 0 ? '#00ff66' : '#ff0066',
-                       boxShadow: results.swing > 0
-                         ? '8px 8px 0 rgba(0,0,0,0.5), 0 0 40px rgba(0,255,102,0.3)'
-                         : '8px 8px 0 rgba(0,0,0,0.5), 0 0 40px rgba(255,0,102,0.3)'
-                     }}>
-                  <span className={`arcade-title ${results.swing > 0 ? 'text-neon-green' : 'text-neon-magenta'}`}>
-                    {results.swing > 0 ? '+' : ''}{swingPercent.toFixed(1)}PP
-                  </span>
-                </div>
+          <div className="stat-card text-center">
+            <div className="flex items-center justify-center gap-4">
+              <div className={`w-20 h-20 rounded-[4px] flex items-center justify-center hover-lift card card-elevated ${isPositiveSwing ? 'border-success' : 'border-error'}`}
+                   style={{ boxShadow: 'var(--shadow-md)' }}>
+                <span className={`text-3xl font-bold font-brand ${isPositiveSwing ? 'text-success' : 'text-error'}`}>
+                  {isPositiveSwing ? '+' : ''}{swingPercent.toFixed(1)}PP
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="text-center sm:text-right">
-            <div className="flex items-center justify-center sm:justify-end gap-1 text-xs text-gray-400 mb-2 uppercase tracking-wider">
-              COUNTERFACTUAL WIN PROBABILITY
-            </div>
-            <div className="arcade-title text-xl text-neon-cyan">
+          <div className="stat-card text-right">
+            <div className="stat-label text-caption text-muted uppercase tracking-wider font-brand">Counterfactual Win Probability</div>
+            <div className="stat-value text-primary font-bold font-brand">
               {(results.counterfactual.winProb * 100).toFixed(1)}%
             </div>
           </div>
         </div>
 
-        <div className="mt-6 pt-6 border-t animate-fade-in-up" style={{ borderColor: '#003322' }}>
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-mono">
-            <span className={`font-bold ${results.swing > 0 ? 'text-neon-green' : 'text-neon-magenta'}`}>
-              THE EDIT {swingDirection} {match.team2}'S WIN PROBABILITY BY <strong>{swingPercent.toFixed(1)} PERCENTAGE POINTS</strong>.
+        <div className="mt-6 pt-6 border-t border-[var(--color-border)] animate-fade-in-up">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-caption font-mono">
+            <span className={`font-semibold ${isPositiveSwing ? 'text-success' : 'text-error'}`}>
+              The edit <strong>{swingDirection} {match.team2}'s win probability by {swingPercent.toFixed(1)} percentage points</strong>.
             </span>
-            <span className={`badge ${isSignificant ? 'badge-green' : 'badge-amber'} px-3 py-1.5`}>
-              {isSignificant ? 'STATISTICALLY SIGNIFICANT (P < 0.05)' : `NOT SIGNIFICANT (P = ${results.pValue.toFixed(3)})`}
+            <span className={`badge ${isSignificant ? 'badge-success' : 'badge-warning'} px-3 py-1.5`}>
+              {isSignificant ? 'Statistically significant (p < 0.05)' : `Not significant (p = ${results.pValue.toFixed(3)})`}
             </span>
-            <span className="text-gray-500 uppercase tracking-wider">BASED ON 5,000 SIMULATIONS PER SCENARIO</span>
+            <span className="text-muted uppercase tracking-wider font-brand">Based on 5,000 simulations per scenario</span>
           </div>
         </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="animate-fade-in-up" role="tablist" aria-label="Result views" style={{ borderColor: '#003322' }}>
-        {[
-          { id: 'summary', label: 'SWING TIMELINE', icon: '📈', desc: 'HOW WIN PROBABILITY CHANGED BALL BY BALL' },
-          { id: 'distributions', label: 'DISTRIBUTIONS', icon: '📊', desc: 'RANGE OF POSSIBLE FINAL SCORES' },
-          { id: 'narrative', label: 'STORY', icon: '📖', desc: 'AI-GENERATED ALTERNATE TIMELINE NARRATIVE' },
-        ].map(tab => (
-          <button
-            key={tab.id}
-            role="tab"
-            id={`tab-${tab.id}`}
-            onClick={() => setActiveTab(tab.id as any)}
-            aria-selected={activeTab === tab.id}
-            aria-controls={`panel-${tab.id}`}
-            tabIndex={activeTab === tab.id ? 0 : -1}
-            className={`py-3 px-2 border-b-3 font-bold text-xs transition-all relative ${activeTab === tab.id ? 'border-neon-cyan text-neon-cyan' : 'border-transparent text-gray-500 hover:text-neon-cyan'}`}
-            title={tab.desc}
-          >
-            <span className="flex items-center gap-1 uppercase tracking-wider">
-              {tab.icon} {tab.label}
-            </span>
-            {activeTab === tab.id && (
-              <div className="absolute bottom-[-3px] left-1/2 -translate-x-1/2 w-2 h-2 rotate-45" style={{ background: '#00ffcc' }} />
-            )}
-          </button>
-        ))}
+      <div className="animate-fade-in-up" role="tablist" aria-label="Result views">
+        <div className="tabs" role="tablist">
+          {[
+            { id: 'summary', label: 'Swing Timeline', desc: 'How win probability changed ball by ball' },
+            { id: 'distributions', label: 'Distributions', desc: 'Range of possible final scores' },
+            { id: 'narrative', label: 'Story', desc: 'AI-generated alternate timeline narrative' },
+          ].map(tab => (
+            <button
+              key={tab.id}
+              role="tab"
+              id={`tab-${tab.id}`}
+              onClick={() => setActiveTab(tab.id as any)}
+              aria-selected={activeTab === tab.id}
+              aria-controls={`panel-${tab.id}`}
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              className={`tab ${activeTab === tab.id ? 'tab-active' : ''}`}
+              title={tab.desc}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Tab Content */}
       {activeTab === 'summary' && (
         <div role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" className="animate-fade-in-up">
-          <p className="text-xs text-gray-500 mb-4 text-center uppercase tracking-wider">
-            TIMELINE SHOWS WIN PROBABILITY AT EACH <span className="font-bold">OVER</span> (SET OF 6 BALLS)
-          </p>
+          <p className="text-caption text-muted mb-4 text-center">Timeline shows win probability at each over (set of 6 balls)</p>
           <SwingChart swingPoints={swingPoints} edit={edit} />
         </div>
       )}
 
       {activeTab === 'distributions' && (
         <div role="tabpanel" id="panel-distributions" aria-labelledby="tab-distributions" className="animate-fade-in-up">
-          <p className="text-xs text-gray-500 mb-4 text-center uppercase tracking-wider">SHOWS THE RANGE OF POSSIBLE FINAL SCORES FROM 5,000 SIMULATIONS</p>
+          <p className="text-caption text-muted mb-4 text-center">Shows the range of possible final scores from 5,000 simulations</p>
           <DistributionChart
             baseline={results.baseline}
             counterfactual={results.counterfactual}

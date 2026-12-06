@@ -187,21 +187,17 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] animate-fade-in-down">
-        <div className="relative mb-6">
-          <div className="w-16 h-16 rounded border-4 border-neon-cyan/30 border-t-neon-cyan animate-pixel-spin" />
-          <div className="absolute inset-0 w-16 h-16 rounded border-4 border-neon-magenta/30 border-t-neon-magenta animate-pixel-spin" style={{ animationDirection: 'reverse', animationDuration: '2s' }} />
-        </div>
-        <p className="arcade-title text-sm animate-pixel-pulse">LOADING MATCH DATA...</p>
-        <p className="sr-only">Loading match data...</p>
+        <div className="loader" role="status" aria-label="Loading match data" />
+        <p className="text-body text-muted mt-4">Loading match data...</p>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="text-center py-12 card animate-fade-in-up" style={{ borderColor: '#cc0044' }}>
-        <p className="text-neon-magenta mb-4 text-lg">{error}</p>
-        <button onClick={loadData} className="btn-danger">[RETRY]</button>
+      <div className="text-center py-12 card card-elevated animate-fade-in-up" style={{ borderColor: 'var(--color-error)' }}>
+        <p className="text-error mb-4 text-heading">{error}</p>
+        <button onClick={loadData} className="btn-danger">Retry</button>
       </div>
     )
   }
@@ -215,22 +211,22 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
   return (
     <div className="space-y-5 animate-fade-in-up">
       {/* Match Header */}
-      <div className="card p-5 hover-lift" style={{ borderColor: '#003322' }}>
+      <div className="card card-elevated p-5 card-interactive">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="arcade-title text-sm mb-1">{match.team1} VS {match.team2}</h1>
-            <p className="text-gray-300 text-sm uppercase tracking-wider">
-              TARGET: <span className="font-mono text-neon-cyan font-bold text-base">{match.target}</span>
+            <h1 className="text-heading font-bold mb-1 font-brand">{match.team1} vs {match.team2}</h1>
+            <p className="text-body text-secondary uppercase tracking-wider font-brand">
+              TARGET: <span className="font-mono text-primary font-bold text-base">{match.target}</span>
               {' '}•{' '}
               {match.winner === match.team2 ? (
-                <span className="text-neon-green font-bold">{match.team2} WON</span>
+                <span className="text-success font-bold">{match.team2} won</span>
               ) : (
-                <span className="text-neon-magenta font-bold">{match.team1} WON</span>
+                <span className="text-error font-bold">{match.team1} won</span>
               )}
             </p>
           </div>
-          <div className="flex items-center gap-4 text-xs text-gray-400 font-mono uppercase tracking-wider">
-            <span>{legalBalls} LEGAL BALLS</span>
+          <div className="flex items-center gap-4 text-caption text-muted font-mono uppercase tracking-wider font-brand">
+            <span>{legalBalls} legal balls</span>
             <span>{match.result}</span>
           </div>
         </div>
@@ -274,9 +270,9 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
             className="btn-primary px-8 py-4 text-lg disabled:opacity-50"
             disabled={simulating}
           >
-            RUN SIMULATION (5,000 ITERATIONS)
+            Run Simulation (5,000 iterations)
           </button>
-          <p className="text-xs text-gray-500 mt-2 uppercase tracking-wider">RUNS IN BACKGROUND. TAKES ~10-15 SECONDS.</p>
+          <p className="text-caption text-muted mt-2 uppercase tracking-wider font-brand">Runs in background. Takes ~10-15 seconds.</p>
         </div>
       )}
     </div>
@@ -296,42 +292,37 @@ function CurrentEditDisplay({ edit, matchData, onChange }: CurrentEditDisplayPro
   const getEditDescription = () => {
     switch (edit.type) {
       case 'change_ball':
-        return `CHANGE BALL ${edit.ballIndex + 1} (${batterName} VS ${ball?.bowler}) OUTCOME TO ${edit.newOutcome?.toUpperCase()}`
+        return `Change ball ${edit.ballIndex + 1} (${batterName} vs ${ball?.bowler}) outcome to ${edit.newOutcome?.toUpperCase()}`
       case 'reprieve':
-        return `REPRIEVE ${batterName} ON BALL ${edit.ballIndex + 1} (TURN WICKET INTO DOT)`
+        return `Reprieve ${batterName} on ball ${edit.ballIndex + 1} (turn wicket into dot)`
       case 'add_wicket':
-        return `ADD WICKET ON BALL ${edit.ballIndex + 1} (${batterName} DISMISSED)`
+        return `Add wicket on ball ${edit.ballIndex + 1} (${batterName} dismissed)`
       case 'swap_player':
-        return `SWAP ${batterName} FOR ANOTHER PLAYER ON BALL ${edit.ballIndex + 1}`
+        return `Swap ${batterName} for another player on ball ${edit.ballIndex + 1}`
       default:
-        return 'UNKNOWN EDIT'
+        return 'Unknown edit'
     }
   }
 
   return (
-    <div className="card p-5 hover-lift animate-fade-in-up"
-         style={{
-           background: 'linear-gradient(135deg, #00001a 0%, #000033 100%)',
-           borderColor: '#0088cc',
-           borderWidth: '3px'
-         }}>
+    <div className="card card-elevated p-5 card-interactive animate-fade-in-up" style={{ borderColor: 'var(--color-primary)', borderWidth: '2px' }}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
-            <span className="badge badge-cyan px-3 py-1 text-xs">
+            <span className="badge badge-primary px-3 py-1 text-xs font-brand">
               {edit.type.replace('_', ' ').toUpperCase()}
             </span>
             <button
               onClick={onChange}
               className="btn-secondary px-3 py-1 text-xs"
             >
-              [CHANGE]
+              Change
             </button>
           </div>
-          <p className="text-gray-300 text-sm font-mono uppercase tracking-wider">{getEditDescription()}</p>
+          <p className="text-body text-secondary font-mono uppercase tracking-wider">{getEditDescription()}</p>
           {ball && (
-            <p className="text-xs text-gray-500 mt-1 uppercase tracking-wider">
-              ORIGINAL: {ball.outcome?.toUpperCase()} ({ball.batter_runs} RUNS, {ball.wicket ? 'W' : 'NO WICKET'})
+            <p className="text-caption text-muted mt-1 uppercase tracking-wider font-brand">
+              Original: {ball.outcome?.toUpperCase()} ({ball.batter_runs} runs, {ball.wicket ? 'W' : 'no wicket'})
             </p>
           )}
         </div>
@@ -354,7 +345,7 @@ interface SimulationProgressProps {
 
 function SimulationProgress({ baselineResult, simulating, phase, trajectories, target, baselineWinProb, counterfactualWinProb, isComplete }: SimulationProgressProps) {
   return (
-    <div className="card p-5 hover-lift animate-fade-in-up" style={{ borderColor: '#003322' }}>
+    <div className="card card-elevated p-5 card-interactive animate-fade-in-up">
       <RunAnimation
         trajectories={trajectories}
         target={target}
@@ -365,15 +356,15 @@ function SimulationProgress({ baselineResult, simulating, phase, trajectories, t
       />
 
       {baselineResult && (
-        <div className="flex items-center justify-between text-xs font-mono mt-4 pt-4" style={{ borderColor: '#003322' }}>
+        <div className="flex items-center justify-between text-caption font-mono mt-4 pt-4 border-t border-[var(--color-border)]">
           <div className="flex items-center gap-4">
-            <span className="text-gray-400 uppercase tracking-wider">BASELINE WIN PROB:</span>
-            <span className="font-bold text-2xl text-neon-cyan">
+            <span className="text-muted uppercase tracking-wider font-brand">Baseline win prob:</span>
+            <span className="font-bold text-2xl text-primary">
               {(baselineResult.winProb * 100).toFixed(1)}%
             </span>
           </div>
           {simulating && (
-            <span className="text-neon-magenta animate-pixel-pulse uppercase tracking-wider">SIMULATING COUNTERFACTUAL...</span>
+            <span className="text-error animate-pixel-pulse uppercase tracking-wider font-brand">Simulating counterfactual...</span>
           )}
         </div>
       )}

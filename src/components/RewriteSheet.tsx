@@ -68,7 +68,8 @@ export function RewriteSheet({
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 bg-black/50 z-[var(--z-modal-backdrop)] transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 z-[var(--z-modal-backdrop)] transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        style={{ background: 'rgba(0,0,0,0.5)' }}
         onClick={onCancel}
         aria-hidden="true"
       />
@@ -82,7 +83,7 @@ export function RewriteSheet({
         aria-modal="true"
         aria-labelledby="rewrite-sheet-title"
       >
-        <div className="sheet flex flex-col max-h-[90vh] md:max-h-full">
+        <div className="side-drawer flex flex-col max-h-[90vh] md:max-h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-[var(--color-border)] sticky top-0 z-10 bg-[var(--color-bg-card)]">
             <h2 id="rewrite-sheet-title" className="text-heading font-bold">Rewrite Moment</h2>
@@ -101,22 +102,22 @@ export function RewriteSheet({
           <div className="flex-1 overflow-y-auto p-4 space-y-6">
             {/* Ball Context */}
             {ball && (
-              <div className="card p-4 hover-lift animate-fade-in-up" style={{ borderLeft: `3px solid ${battingColors.primary}` }}>
+              <div className="card card-interactive p-4 animate-fade-in-up" style={{ borderLeft: `3px solid ${battingColors.primary}` }}>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-caption font-semibold text-muted uppercase tracking-wider">Ball {ball.over}.{ball.ball}</span>
-                  <span className="badge-primary px-2 py-1 text-caption">{bowlerName}</span>
+                  <span className="text-caption font-semibold text-muted uppercase tracking-wider font-brand">Ball {ball.over}.{ball.ball}</span>
+                  <span className="badge badge-primary px-2 py-1 text-caption">{bowlerName}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
-                    <p className="text-caption text-muted uppercase tracking-wider">Batter</p>
+                    <p className="text-caption text-muted uppercase tracking-wider font-brand">Batter</p>
                     <p className="font-semibold text-primary text-sm">{batterName}</p>
                   </div>
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
+                  <div className="w-10 h-10 rounded-[4px] flex items-center justify-center text-white font-bold text-sm" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
                     {batterName.split(' ').map(n => n[0]).join('').slice(0, 2)}
                   </div>
                 </div>
                 <div className="mt-2 flex items-center gap-2 text-caption">
-                  <span className="text-muted uppercase tracking-wider">Original:</span>
+                  <span className="text-muted uppercase tracking-wider font-brand">Original:</span>
                   <span className={`badge ${getOutcomeBadgeClass(ball)} px-3 py-1 font-mono`}>
                     {getOutcomeLabel(ball)}
                   </span>
@@ -126,7 +127,7 @@ export function RewriteSheet({
 
             {/* Edit Type Selector */}
             <div className="animate-fade-in-up">
-              <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider">Edit Mode</label>
+              <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider font-brand">Edit Mode</label>
               <div className="grid grid-cols-3 gap-3">
                 {([
                   { type: 'change_ball' as EditType, label: 'Change Outcome', desc: 'Pick new result', icon: '✏️' },
@@ -136,7 +137,7 @@ export function RewriteSheet({
                   <button
                     key={type}
                     onClick={() => onEditTypeChange(type)}
-                    className={`card-interactive p-4 text-left text-center transition-all ${editType === type ? 'ring-2 ring-primary' : ''}`}
+                    className={`card card-interactive p-4 text-left text-center transition-all ${editType === type ? 'border-primary shadow-primary' : ''}`}
                   >
                     <div className="text-2xl mb-1">{icon}</div>
                     <div className="font-semibold text-primary text-sm">{label}</div>
@@ -149,13 +150,13 @@ export function RewriteSheet({
             {/* Type-specific options */}
             {editType === 'change_ball' && (
               <div className="space-y-3 animate-fade-in-up">
-                <label className="block text-caption font-semibold text-muted mb-2 uppercase tracking-wider">New Outcome</label>
+                <label className="block text-caption font-semibold text-muted mb-2 uppercase tracking-wider font-brand">New Outcome</label>
                 <div className="grid grid-cols-3 gap-2">
                   {OUTCOMES.map(o => (
                     <button
                       key={o.value}
                       onClick={() => setNewOutcome(o.value)}
-                      className={`card-interactive p-3 text-center text-sm transition-all font-mono ${newOutcome === o.value ? 'ring-2 ring-primary' : ''}`}
+                      className={`card card-interactive p-3 text-center text-sm transition-all font-mono ${newOutcome === o.value ? 'border-primary shadow-primary' : ''}`}
                       title={o.desc}
                     >
                       <div className="font-semibold">{o.label}</div>
@@ -167,9 +168,9 @@ export function RewriteSheet({
             )}
 
             {editType === 'reprieve' && (
-              <div className="card p-4 hover-lift animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-warning)' }}>
+              <div className="card p-4 card-interactive animate-fade-in-up" style={{ borderLeft: '4px solid var(--color-warning)' }}>
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'var(--color-warning-light)' }}>
+                  <div className="w-8 h-8 rounded-[4px] flex items-center justify-center flex-shrink-0" style={{ background: 'var(--color-warning-light)' }}>
                     <svg className="w-5 h-5 text-warning" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                     </svg>
@@ -187,9 +188,9 @@ export function RewriteSheet({
             )}
 
             {editType === 'add_wicket' && (
-              <div className="card p-4 hover-lift animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-error)' }}>
+              <div className="card p-4 card-interactive animate-fade-in-up" style={{ borderLeft: '4px solid var(--color-error)' }}>
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'var(--color-error-light)' }}>
+                  <div className="w-8 h-8 rounded-[4px] flex items-center justify-center flex-shrink-0" style={{ background: 'var(--color-error-light)' }}>
                     <svg className="w-5 h-5 text-error" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                     </svg>
@@ -213,7 +214,7 @@ export function RewriteSheet({
                 disabled={!isValid()}
                 className="w-full btn-primary py-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Apply & Add to List
+                Apply &amp; Add to List
               </button>
               <p className="text-caption text-muted text-center mt-2">
                 Your edit will be added to the pending changes list. Add more edits, then run simulation.

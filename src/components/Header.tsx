@@ -7,18 +7,18 @@ interface HeaderProps {
 
 export function Header({ onHomeClick, children }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--color-border)] bg-white/80 backdrop-blur-sm">
+    <header className="sticky top-0 z-[var(--z-sticky)] bg-transparent">
       <div className="container-main relative z-10">
         <div className="flex items-center justify-between h-16">
           <button
             onClick={onHomeClick}
-            className="flex items-center gap-3 group btn-ghost"
+            className="flex items-center gap-3 btn-ghost"
             aria-label="What-If Machine - Home"
           >
             <div className="relative">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105"
+              <div className="w-10 h-10 rounded-[4px] flex items-center justify-center"
                    style={{
-                     background: 'var(--gradient-primary)',
+                     background: 'var(--color-primary)',
                      boxShadow: 'var(--shadow-primary)'
                    }}>
                 <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -26,7 +26,7 @@ export function Header({ onHomeClick, children }: HeaderProps) {
                 </svg>
               </div>
             </div>
-            <span className="text-heading font-bold text-gradient-primary hidden sm:inline-block">What-If Machine</span>
+            <span className="text-heading font-bold text-primary font-brand hidden sm:inline-block">What-If Machine</span>
           </button>
 
           <div className="flex items-center gap-3">

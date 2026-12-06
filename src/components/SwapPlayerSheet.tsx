@@ -66,7 +66,8 @@ export function SwapPlayerSheet({ matchData, ballIndex, playerRates, onSubmit, o
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 bg-black/50 z-[var(--z-modal-backdrop)] transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 z-[var(--z-modal-backdrop)] transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        style={{ background: 'rgba(0,0,0,0.5)' }}
         onClick={onCancel}
         aria-hidden="true"
       />
@@ -80,7 +81,7 @@ export function SwapPlayerSheet({ matchData, ballIndex, playerRates, onSubmit, o
         aria-modal="true"
         aria-labelledby="swap-sheet-title"
       >
-        <div className="sheet flex flex-col max-h-[90vh] md:max-h-full">
+        <div className="side-drawer flex flex-col max-h-[90vh] md:max-h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-[var(--color-border)] sticky top-0 z-10 bg-[var(--color-bg-card)]">
             <h2 id="swap-sheet-title" className="text-heading font-bold">Swap Batter</h2>
@@ -98,13 +99,13 @@ export function SwapPlayerSheet({ matchData, ballIndex, playerRates, onSubmit, o
           {/* Content */}
           <div className="flex-1 overflow-y-auto p-4 space-y-6">
             {/* Current Batter */}
-            <div className="card p-4 hover-lift animate-fade-in-up" style={{ borderLeft: `3px solid ${battingColors.primary}` }}>
+            <div className="card card-interactive p-4 animate-fade-in-up" style={{ borderLeft: `3px solid ${battingColors.primary}` }}>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-caption font-semibold text-muted uppercase tracking-wider">Current Batter</span>
-                <span className="badge-primary px-2 py-1 text-caption">Ball {ballIndex + 1}</span>
+                <span className="text-caption font-semibold text-muted uppercase tracking-wider font-brand">Current Batter</span>
+                <span className="badge badge-primary px-2 py-1 text-caption">Ball {ballIndex + 1}</span>
               </div>
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-xl" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
+                <div className="w-14 h-14 rounded-[4px] flex items-center justify-center text-white font-bold text-xl" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
                   {currentBatter.split(' ').map(n => n[0]).join('').slice(0, 2)}
                 </div>
                 <div>
@@ -116,7 +117,7 @@ export function SwapPlayerSheet({ matchData, ballIndex, playerRates, onSubmit, o
 
             {/* Search */}
             <div className="animate-fade-in-up">
-              <label htmlFor="player-search" className="block text-caption font-semibold text-muted mb-2 uppercase tracking-wider">
+              <label htmlFor="player-search" className="block text-caption font-semibold text-muted mb-2 uppercase tracking-wider font-brand">
                 Select Replacement
               </label>
               <input
@@ -152,8 +153,8 @@ export function SwapPlayerSheet({ matchData, ballIndex, playerRates, onSubmit, o
 
             {/* Selected Player Details */}
             {selectedPlayer && (
-              <div className="card p-4 hover-lift animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-primary)' }}>
-                <h3 className="font-semibold text-primary text-sm uppercase tracking-wider mb-3">Replacement Stats</h3>
+              <div className="card p-4 card-interactive animate-fade-in-up" style={{ borderLeft: '4px solid var(--color-primary)' }}>
+                <h3 className="font-semibold text-primary text-sm uppercase tracking-wider mb-3 font-brand">Replacement Stats</h3>
                 <PlayerStatsDisplay player={selectedPlayer} />
               </div>
             )}
@@ -173,7 +174,7 @@ export function SwapPlayerSheet({ matchData, ballIndex, playerRates, onSubmit, o
               disabled={!replacementPlayerId}
               className="w-full btn-primary py-3 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Apply & Add to List
+              Apply &amp; Add to List
             </button>
             <button
               onClick={onCancel}
@@ -224,10 +225,10 @@ function PlayerOption({ player, isSelected, onSelect, battingColors }: PlayerOpt
   return (
     <button
       onClick={onSelect}
-      className={`card-interactive w-full p-3 text-left transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
+      className={`card card-interactive w-full p-3 text-left transition-all ${isSelected ? 'border-primary shadow-primary' : ''}`}
     >
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
+        <div className="w-10 h-10 rounded-[4px] flex items-center justify-center text-white font-bold" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
           {player.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
         </div>
         <div className="flex-1 min-w-0">
@@ -239,7 +240,7 @@ function PlayerOption({ player, isSelected, onSelect, battingColors }: PlayerOpt
             <span className="text-muted">|</span>
             <span>{totalBallsFaced} balls</span>
             {!hasEnoughData && (
-              <span className="badge-warning text-xs">Limited Data</span>
+              <span className="badge badge-warning text-xs">Limited Data</span>
             )}
           </div>
         </div>
@@ -297,7 +298,7 @@ function PlayerStatsDisplay({ player }: PlayerStatsDisplayProps) {
         const pColor = phaseColors[phase];
 
         return (
-          <div key={phase} className="stat-card text-center p-3" style={{ borderColor: pColor.color }}>
+          <div key={phase} className="stat-card text-center p-3 card" style={{ borderColor: pColor.color }}>
             <p className="stat-label" style={{ color: pColor.color }}>{pColor.label}</p>
             <p className="stat-value font-mono">{stats.balls} balls</p>
             <div className="grid grid-cols-3 gap-1 mt-2 text-caption">

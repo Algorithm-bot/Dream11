@@ -39,6 +39,7 @@ export function ResultCard({
   const swingPercent = Math.abs(swing * 100);
   const isSignificant = pValue < 0.05;
   const swingDirection = swing > 0 ? 'increased' : 'dented';
+  const isPositiveSwing = swing > 0;
 
   // Generate swing points for chart
   useEffect(() => {
@@ -115,7 +116,7 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-down">
         <div>
           <h1 className="text-heading font-bold mb-2">Simulation Complete</h1>
-          <p className="text-body text-secondary uppercase tracking-wider">
+          <p className="text-body text-secondary uppercase tracking-wider font-brand">
             {matchData.team1} vs {matchData.team2} • Target {matchData.target}
           </p>
         </div>
@@ -132,36 +133,31 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
       </div>
 
       {/* Swing Summary Card */}
-      <div className={`card-elevated p-5 hover-lift animate-slide-in-right ${swing > 0 ? 'border-success' : 'border-error'}`}
-           style={{
-             background: swing > 0
-               ? 'linear-gradient(135deg, var(--color-success-light) 0%, var(--color-success-light)/50 100%)'
-               : 'linear-gradient(135deg, var(--color-error-light) 0%, var(--color-error-light)/50 100%)',
-           }}>
+      <div className={`card card-elevated p-5 hover-lift animate-slide-in-right ${isPositiveSwing ? 'border-success' : 'border-error'}`}>
         <div className="stats-grid">
           <div className="stat-card">
-            <div className="text-caption text-muted mb-2 uppercase tracking-wider">Baseline Win Probability</div>
+            <div className="text-caption text-muted mb-2 uppercase tracking-wider font-brand">Baseline Win Probability</div>
             <div className="stat-value text-primary font-bold">{formatPercentage(baseline.winProb)}</div>
             <p className="stat-label text-caption text-muted">What actually happened</p>
           </div>
 
           <div className="stat-card text-center">
             <div className="flex items-center justify-center gap-4">
-              <div className="w-24 h-24 rounded-xl flex items-center justify-center hover-lift"
+              <div className="w-24 h-24 rounded-[4px] flex items-center justify-center hover-lift card"
                    style={{
                      background: 'var(--color-bg-card)',
-                     border: `2px solid ${swing > 0 ? 'var(--color-success)' : 'var(--color-error)'}`,
-                     boxShadow: `var(--shadow-md), 0 0 30px ${swing > 0 ? 'rgba(5, 150, 105, 0.2)' : 'rgba(220, 38, 38, 0.2)'}`
+                     border: `2px solid ${isPositiveSwing ? 'var(--color-success)' : 'var(--color-error)'}`,
+                     boxShadow: `var(--shadow-md)`
                    }}>
-                <span className={`text-3xl font-bold ${swing > 0 ? 'text-success' : 'text-error'}`}>
-                  {swing > 0 ? '+' : ''}{swingPercent.toFixed(1)}pp
+                <span className={`text-3xl font-bold ${isPositiveSwing ? 'text-success' : 'text-error'}`}>
+                  {isPositiveSwing ? '+' : ''}{swingPercent.toFixed(1)}pp
                 </span>
               </div>
             </div>
           </div>
 
           <div className="stat-card text-right">
-            <div className="text-caption text-muted mb-2 uppercase tracking-wider">Counterfactual Win Probability</div>
+            <div className="text-caption text-muted mb-2 uppercase tracking-wider font-brand">Counterfactual Win Probability</div>
             <div className="stat-value text-primary font-bold">{formatPercentage(counterfactual.winProb)}</div>
             <p className="stat-label text-caption text-muted">With your edit applied</p>
           </div>
@@ -169,7 +165,7 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
 
         <div className="mt-6 pt-6 border-t border-[var(--color-border)] animate-fade-in-up">
           <div className="flex flex-wrap items-center justify-center gap-3 text-caption font-mono">
-            <span className={`font-semibold ${swing > 0 ? 'text-success' : 'text-error'}`}>
+            <span className={`font-semibold ${isPositiveSwing ? 'text-success' : 'text-error'}`}>
               Your edit <strong>{swingDirection} {battingTeam}'s win chance by {swingPercent.toFixed(1)} percentage points</strong>.
             </span>
             <span className={`badge ${isSignificant ? 'badge-success' : 'badge-warning'} px-3 py-1.5`}>
@@ -179,11 +175,7 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
           </div>
 
           {/* Edit description */}
-          <div className="mt-4 p-4 rounded-lg border animate-fade-in-up"
-               style={{
-                 background: 'var(--color-bg-hover)',
-                 borderColor: 'var(--color-border)'
-               }}>
+          <div className="mt-4 p-4 rounded-[4px] border card animate-fade-in-up">
             <p className="text-sm text-secondary">
               <strong className="text-primary">Your edit:</strong> {getEditDescription(editType, selectedBallIndex)}
             </p>
@@ -317,7 +309,7 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
               </button>
             </div>
             <div className="mb-4">
-              <img src={shareImage} alt="Share card showing simulation results" className="w-full rounded-lg border border-[var(--color-border)] shadow-lg" />
+              <img src={shareImage} alt="Share card showing simulation results" className="w-full rounded-[4px] border border-[var(--color-border)] shadow-lg" />
             </div>
             <div className="flex gap-3">
               <button onClick={handleDownloadImage} className="flex-1 btn-primary text-sm">Download Image</button>

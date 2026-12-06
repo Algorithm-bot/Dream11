@@ -70,6 +70,24 @@ export function RunAnimation({
     };
   }, [animationPhase]);
 
+  // Get CSS variable values for canvas
+  const getCSSColors = () => {
+    const root = document.documentElement;
+    const computed = getComputedStyle(root);
+    return {
+      bg: computed.getPropertyValue('--color-bg').trim() || '#fafafa',
+      border: computed.getPropertyValue('--color-border').trim() || '#e5e7eb',
+      borderStrong: computed.getPropertyValue('--color-border-strong').trim() || '#d1d5db',
+      muted: computed.getPropertyValue('--color-muted').trim() || '#9ca3af',
+      primary: computed.getPropertyValue('--color-primary').trim() || '#4f46e5',
+      info: computed.getPropertyValue('--color-info').trim() || '#0ea5e9',
+      warning: computed.getPropertyValue('--color-warning').trim() || '#d97706',
+      success: computed.getPropertyValue('--color-success').trim() || '#10b981',
+      error: computed.getPropertyValue('--color-error').trim() || '#ef4444',
+      bgCard: computed.getPropertyValue('--color-bg-card').trim() || '#ffffff',
+    };
+  };
+
   // Draw on canvas
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -84,6 +102,9 @@ export function RunAnimation({
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
+    // Get CSS colors
+    const colors = getCSSColors();
+
     // Clear
     ctx.clearRect(0, 0, width, height);
 
@@ -91,16 +112,12 @@ export function RunAnimation({
     const xScale = (ball: number) => margin.left + (ball / 120) * innerWidth;
     const yScale = (runs: number) => margin.top + innerHeight - Math.min(runs / target, 1) * innerHeight;
 
-    // LIVA AI BACKGROUND
-    // Light base
-    ctx.fillStyle = 'var(--color-bg)';
-    // Use a light gray since CSS variables won't work in canvas
-    ctx.fillStyle = '#fafafa';
+    // Background
+    ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, width, height);
 
-    // Grid with Liva colors
-    ctx.strokeStyle = 'var(--color-border)';
-    ctx.strokeStyle = '#e5e7eb';
+    // Grid
+    ctx.strokeStyle = colors.border;
     ctx.lineWidth = 0.5;
 
     // Horizontal grid lines
@@ -123,8 +140,7 @@ export function RunAnimation({
 
     // Target line - WARNING/AMBER
     const targetY = yScale(target);
-    ctx.strokeStyle = 'var(--color-warning)';
-    ctx.strokeStyle = '#d97706';
+    ctx.strokeStyle = colors.warning;
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 4]);
     ctx.beginPath();
@@ -134,8 +150,8 @@ export function RunAnimation({
     ctx.setLineDash([]);
 
     // Target label
-    ctx.fillStyle = '#d97706';
-    ctx.font = 'bold 11px "Geist Mono", "JetBrains Mono", monospace';
+    ctx.fillStyle = colors.warning;
+    ctx.font = 'bold 11px "JetBrains Mono", "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
     ctx.fillText(`Target: ${target}`, margin.left + 4, targetY - 4);
 
@@ -153,8 +169,8 @@ export function RunAnimation({
           ? 0.3 * (1 - currentFrame / 60)
           : 0.15;
 
-        const primaryColor = phase === 'baseline' ? [79, 70, 229] : [14, 165, 233]; // indigo / info
-        ctx.strokeStyle = `rgba(${primaryColor.join(',')},${alpha})`;
+        const primaryColor = phase === 'baseline' ? colors.primary : colors.info;
+        ctx.strokeStyle = primaryColor.replace('rgb', 'rgba').replace(')', `, ${alpha})`).replace('rgb(', 'rgba(');
         ctx.lineWidth = 1.5;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -185,8 +201,8 @@ export function RunAnimation({
         meanTraj.push(values.reduce((a, b) => a + b, 0) / values.length);
       }
 
-      const primaryColor = phase === 'baseline' ? [79, 70, 229] : [14, 165, 233];
-      ctx.strokeStyle = `rgb(${primaryColor.join(',')})`;
+      const primaryColor = phase === 'baseline' ? colors.primary : colors.info;
+      ctx.strokeStyle = primaryColor;
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -202,8 +218,7 @@ export function RunAnimation({
     }
 
     // Axes
-    ctx.strokeStyle = 'var(--color-border-strong)';
-    ctx.strokeStyle = '#d1d5db';
+    ctx.strokeStyle = colors.borderStrong;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(margin.left, margin.top);
@@ -212,9 +227,8 @@ export function RunAnimation({
     ctx.stroke();
 
     // X-axis labels
-    ctx.fillStyle = 'var(--color-muted)';
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '11px "Geist Mono", "JetBrains Mono", monospace';
+    ctx.fillStyle = colors.muted;
+    ctx.font = '11px "JetBrains Mono", "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
     [0, 30, 60, 90, 120].forEach(b => {
       ctx.fillText(b === 0 ? 'Start' : b === 120 ? 'End' : `${b/6} Ov`, xScale(b), height - margin.bottom + 18);
@@ -227,9 +241,8 @@ export function RunAnimation({
     });
 
     // Phase indicator
-    ctx.fillStyle = 'var(--color-primary)';
-    ctx.fillStyle = '#4f46e5';
-    ctx.font = 'bold 14px "Inter", system-ui, sans-serif';
+    ctx.fillStyle = colors.primary;
+    ctx.font = 'bold 14px "Plus Jakarta Sans", "Inter", system-ui, sans-serif';
     ctx.textAlign = 'left';
     const phaseText = phase === 'baseline' ? 'Baseline Simulation' :
                      phase === 'counterfactual' ? 'Counterfactual Simulation' : 'Complete';
@@ -237,14 +250,12 @@ export function RunAnimation({
 
     // Win probability display
     if (baselineWinProb !== undefined && phase === 'counterfactual') {
-      ctx.font = '11px "Geist Mono", "JetBrains Mono", monospace';
-      ctx.fillStyle = 'var(--color-primary)';
-      ctx.fillStyle = '#4f46e5';
+      ctx.font = '11px "JetBrains Mono", "IBM Plex Mono", monospace';
+      ctx.fillStyle = colors.primary;
       ctx.fillText(`Baseline: ${(baselineWinProb * 100).toFixed(1)}%`, margin.left, margin.top - 24);
 
       if (counterfactualWinProb !== undefined) {
-        ctx.fillStyle = 'var(--color-info)';
-        ctx.fillStyle = '#0ea5e9';
+        ctx.fillStyle = colors.info;
         ctx.fillText(`Counterfactual: ${(counterfactualWinProb * 100).toFixed(1)}%`, margin.left, margin.top - 8);
       }
     }
@@ -263,7 +274,7 @@ export function RunAnimation({
     <div className="card-elevated p-4 hover-lift animate-fade-in-up chart-container">
       <div className="mb-4">
         <div className="flex items-center justify-between text-sm mb-3">
-          <span className="font-semibold text-primary uppercase tracking-wider font-mono">
+          <span className="font-semibold text-primary uppercase tracking-wider font-brand">
             {phase === 'baseline' && 'Running baseline simulation...'}
             {phase === 'counterfactual' && 'Running counterfactual simulation...'}
             {phase === 'done' && 'Simulation complete!'}

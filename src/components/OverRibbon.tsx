@@ -101,14 +101,14 @@ function OverRow({
         <span className="text-body text-muted flex-1 font-mono">{getPhaseName(overNum)}</span>
         {/* Over summary */}
         <div className="flex items-center gap-2 shrink-0">
-          <span className="badge-secondary px-2 py-1 flex items-center gap-1 font-mono">
+          <span className="badge badge-secondary px-2 py-1 flex items-center gap-1 font-mono">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
             {totalRuns} runs
           </span>
           {wicketCount > 0 && (
-            <span className="badge-error px-2 py-1 flex items-center gap-1 font-mono">
+            <span className="badge badge-error px-2 py-1 flex items-center gap-1 font-mono">
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
