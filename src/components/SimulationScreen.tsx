@@ -36,7 +36,7 @@ interface SimulationScreenProps {
 export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: SimulationScreenProps) {
   const [matchData, setMatchData] = useState<FullMatchData | null>(null)
   const [leagueRates, setLeagueRates] = useState<LeagueRates | null>(null)
-  const [playerRates, setPlayerRates] = useState<Map<string, PlayerData>>(new Map())
+  const [playerRates, setPlayerRates] = useState<Map<string, any>>(new Map());
   const [pressureAdjustment, _setPressureAdjustment] = useState<PressureAdjustment>({ enabled: false, multipliers: { powerplay: {}, middle: {}, death: {} } })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -46,6 +46,8 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
   const [baselineResult, setBaselineResult] = useState<SimResult | null>(null)
   const [baselineTrajectories, setBaselineTrajectories] = useState<number[][]>([])
   const [counterfactualTrajectories, setCounterfactualTrajectories] = useState<number[][]>([])
+  const [gifFinished, setGifFinished] = useState(false)
+  const [pendingResults, setPendingResults] = useState<{ baseline: SimResult; counterfactual: SimResult } | null>(null)
   const workerRef = useRef<Worker | null>(null)
 
   useEffect(() => {
@@ -98,7 +100,6 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
 
   const handleSimulationComplete = useCallback((results: { baseline: SimResult; counterfactual: SimResult }) => {
     const swing = results.counterfactual.winProb - results.baseline.winProb
-    // Simple p-value approximation using normal approximation
     const n = 5000
     const p1 = results.baseline.winProb
     const p2 = results.counterfactual.winProb
@@ -117,6 +118,13 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
     setSimulating(false)
   }, [match.match_id, edit, onComplete])
 
+  // Wait until BOTH simulation and full GIF playthrough are complete
+  useEffect(() => {
+    if (pendingResults && gifFinished) {
+      handleSimulationComplete(pendingResults)
+    }
+  }, [pendingResults, gifFinished, handleSimulationComplete])
+
   const handleProgress = useCallback((progress: SimProgress) => {
     setSimProgress(progress)
   }, [])
@@ -128,8 +136,9 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
     setSimProgress({ completed: 0, total: 10000, currentWinProb: 0 })
     setBaselineTrajectories([])
     setCounterfactualTrajectories([])
+    setGifFinished(false)
+    setPendingResults(null)
 
-    // Initialize Web Worker
     if (workerRef.current) {
       workerRef.current.terminate()
     }
@@ -143,7 +152,6 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
         if (!baselineResult) {
           setBaselineResult(payload)
           setBaselineTrajectories(payload.trajectories || [])
-          // Run counterfactual
           workerRef.current!.postMessage({
             type: 'simulate',
             payload: {
@@ -157,7 +165,7 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
           })
         } else {
           setCounterfactualTrajectories(payload.trajectories || [])
-          handleSimulationComplete({ baseline: baselineResult, counterfactual: payload })
+          setPendingResults({ baseline: baselineResult, counterfactual: payload })
         }
       } else if (type === 'error') {
         setError(payload.message)
@@ -173,10 +181,10 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
         playerRates: Object.fromEntries(playerRates),
         pressureAdjustment,
         config: { nSims: 5000, seed: Date.now(), calibrationShrinkage: 0.15 },
-        edit: undefined, // Baseline first
+        edit: undefined,
       },
     })
-  }, [matchData, leagueRates, playerRates, pressureAdjustment, edit, baselineResult, handleProgress, handleSimulationComplete])
+  }, [matchData, leagueRates, playerRates, pressureAdjustment, edit, baselineResult, handleProgress])
 
   useEffect(() => {
     if (edit && !simulating && !baselineResult) {
@@ -253,12 +261,13 @@ export function SimulationScreen({ match, edit, onEditSubmit, onComplete }: Simu
           progress={simProgress}
           baselineResult={baselineResult}
           simulating={simulating}
-          phase={baselineResult ? 'counterfactual' : 'baseline'}
+          phase={pendingResults ? 'done' : baselineResult ? 'counterfactual' : 'baseline'}
           trajectories={baselineResult ? counterfactualTrajectories : baselineTrajectories}
           target={match.target}
           baselineWinProb={baselineResult?.winProb}
           counterfactualWinProb={baselineResult && counterfactualTrajectories.length > 0 ? 0 : undefined}
-          isComplete={!simulating && !!baselineResult && counterfactualTrajectories.length > 0}
+          isComplete={!!pendingResults}
+          onGifComplete={() => setGifFinished(true)}
         />
       )}
 
@@ -335,15 +344,26 @@ interface SimulationProgressProps {
   progress: SimProgress | null
   baselineResult: SimResult | null
   simulating: boolean
-  phase: 'baseline' | 'counterfactual'
+  phase: 'baseline' | 'counterfactual' | 'done'
   trajectories: number[][]
   target: number
   baselineWinProb?: number
   counterfactualWinProb?: number
   isComplete: boolean
+  onGifComplete?: () => void
 }
 
-function SimulationProgress({ baselineResult, simulating, phase, trajectories, target, baselineWinProb, counterfactualWinProb, isComplete }: SimulationProgressProps) {
+function SimulationProgress({
+  baselineResult,
+  simulating,
+  phase,
+  trajectories,
+  target,
+  baselineWinProb,
+  counterfactualWinProb,
+  isComplete,
+  onGifComplete,
+}: SimulationProgressProps) {
   return (
     <div className="card card-elevated p-5 card-interactive animate-fade-in-up">
       <RunAnimation
@@ -353,6 +373,7 @@ function SimulationProgress({ baselineResult, simulating, phase, trajectories, t
         baselineWinProb={baselineWinProb}
         counterfactualWinProb={counterfactualWinProb}
         isComplete={isComplete}
+        onGifComplete={onGifComplete}
       />
 
       {baselineResult && (

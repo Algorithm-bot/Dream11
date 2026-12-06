@@ -51,6 +51,7 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
   const [counterfactualResult, setCounterfactualResult] = useState<any>(null);
   const [trajectories, setTrajectories] = useState<number[][]>([]);
   const [showResultCard, setShowResultCard] = useState(false);
+  const [gifFinished, setGifFinished] = useState(false);
   const [swingMarkers, _setSwingMarkers] = useState<number[]>([]);
 
   // Multiple edits state
@@ -107,15 +108,12 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
 
   // Transform matchData to engine format
   const transformMatchDataForEngine = useCallback((data: FullMatchData) => {
-    // Determine batting/bowling teams (second innings chase)
     const battingTeam = data.team2;
     const bowlingTeam = data.team1;
 
-    // Get unique bowlers from bowling_order
     const bowlerNames = Object.values(data.bowling_order);
     const availableBowlers = [...new Set(bowlerNames)];
 
-    // Transform ball log from snake_case (UI) to camelCase (engine)
     const transformBall = (ball: any) => ({
       over: ball.over,
       ball: ball.ball,
@@ -157,18 +155,15 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
     setCounterfactualResult(null);
     setTrajectories([]);
     setShowResultCard(false);
+    setGifFinished(false);
 
-    // Initialize refs
     baselineResultRef.current = null;
     simulationPhaseRef.current = 'baseline';
 
-    // Transform matchData for engine
     const engineMatchData = transformMatchDataForEngine(matchData);
 
-    // Initialize Web Worker
     const worker = new Worker(new URL('../workers/simWorker.ts', import.meta.url), { type: 'module' });
 
-    // Single call - engine runs both baseline and counterfactual with common random numbers
     worker.postMessage({
       type: 'simulate',
       payload: {
@@ -186,7 +181,6 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
       if (type === 'progress') {
         // Progress updates handled by RunAnimation
       } else if (type === 'result') {
-        // Worker now sends single response with both baseline and counterfactual
         const { baseline, counterfactual, deltaPct, sampleTrajectories } = payload;
 
         setBaselineResult(baseline);
@@ -196,8 +190,7 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
         setSimulationPhase('done');
         setSimulating(false);
 
-        // Calculate swing and p-value (deltaPct is already in percentage points)
-        const swing = deltaPct / 100; // Convert to 0-1 range
+        const swing = deltaPct / 100;
         const n = 5000;
         const p1 = baseline.winProb;
         const p2 = counterfactual.winProb;
@@ -214,7 +207,6 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
         };
         const pValue = 2 * (1 - 0.5 * (1 + erf(z / Math.sqrt(2))));
 
-        // For backward compatibility, pass the first edit to onSimulationComplete
         onSimulationComplete({
           baseline,
           counterfactual,
@@ -236,7 +228,7 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
       setError('Simulation failed. Please try again.');
       setSimulating(false);
     };
-  }, [matchData, leagueRates, playerRates, matchId, onSimulationComplete]);
+  }, [matchData, leagueRates, playerRates, matchId, onSimulationComplete, transformMatchDataForEngine]);
 
   // Helper to convert ballIndex to over/ball for engine
   const convertEditForEngine = useCallback((edit: Edit, matchData: FullMatchData) => {
@@ -248,13 +240,10 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
     engineEdit.over = ball.over;
     engineEdit.ball = ball.ball;
 
-    // Handle type-specific conversions
     if (edit.type === 'reprieve') {
-      // reprieve needs runsInstead - default to 0 (dot ball)
       engineEdit.runsInstead = 0;
     }
     if (edit.type === 'swap_player') {
-      // swap_player needs role, outPlayerId, inPlayerId, fromBall
       engineEdit.role = 'bat';
       engineEdit.outPlayerId = matchData.player_ids[ball.batter] || ball.batter;
       engineEdit.inPlayerId = edit.replacementPlayerId || '';
@@ -265,7 +254,6 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
 
   // Generate human-readable description for an edit
   const getEditDescription = useCallback((edit: Edit, matchData: FullMatchData): string => {
-    // Find ball info for display
     let overBall = '?';
     if (edit.ballIndex !== undefined && matchData.balls[edit.ballIndex]) {
       const ball = matchData.balls[edit.ballIndex];
@@ -294,7 +282,7 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
   }, []);
 
   // Add edit to pending list - replace existing edit for same ball
- const addPendingEdit = useCallback((edit: Edit) => {
+  const addPendingEdit = useCallback((edit: Edit) => {
     if (!matchData) return;
     const engineEdit = convertEditForEngine(edit, matchData);
     const newPendingEdit: PendingEdit = {
@@ -336,12 +324,11 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
   // Run simulation with all pending edits
   const runAllSimulations = useCallback(async () => {
     if (!matchData || pendingEdits.length === 0) return;
-    // Convert PendingEdit[] to Edit[] for engine
     const engineEdits = pendingEdits.map((p) => p.edit);
     await runSimulation(engineEdits);
   }, [matchData, pendingEdits, runSimulation]);
 
-  // Handle edit submission from rewrite sheet - now adds to pending list
+  // Handle edit submission from rewrite sheet
   const handleEditSubmit = useCallback(async (edit: Edit) => {
     addPendingEdit(edit);
   }, [addPendingEdit]);
@@ -383,8 +370,9 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
     );
   }
 
-  const battingTeam = matchData.team2; // Second innings batting team
+  const battingTeam = matchData.team2;
   const bowlingTeam = matchData.team1;
+  const isWaitingForGif = showResultCard && !gifFinished;
 
   return (
     <div className="min-h-screen" style={matchData ? generateTeamCSSVars(matchData.team1, matchData.team2) as React.CSSProperties : {}}>
@@ -413,17 +401,17 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
             </div>
           </div>
           <OverRibbon
-  balls={matchData.balls}
-  battingTeam={battingTeam}
-  swingMarkers={swingMarkers}
-  onBallClick={handleBallClick}
-  selectedBallIndex={selectedBallIndex ?? undefined}
-  pendingEdits={pendingEdits}
-/>
+            balls={matchData.balls}
+            battingTeam={battingTeam}
+            swingMarkers={swingMarkers}
+            onBallClick={handleBallClick}
+            selectedBallIndex={selectedBallIndex ?? undefined}
+            pendingEdits={pendingEdits}
+          />
         </section>
 
-        {/* Run Animation during simulation */}
-        {(simulating || simulationPhase === 'counterfactual') && (
+        {/* Run Animation during simulation and until GIF finishes playing */}
+        {(simulating || simulationPhase === 'counterfactual' || isWaitingForGif) && (
           <RunAnimation
             trajectories={trajectories}
             target={matchData.target}
@@ -431,11 +419,12 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
             baselineWinProb={baselineResult?.winProb}
             counterfactualWinProb={counterfactualResult?.winProb}
             isComplete={simulationPhase === 'done'}
+            onGifComplete={() => setGifFinished(true)}
           />
         )}
 
-        {/* Result Card */}
-        {showResultCard && baselineResult && counterfactualResult && (
+        {/* Result Card - only revealed after simulation AND full GIF playthrough */}
+        {showResultCard && gifFinished && baselineResult && counterfactualResult && (
           <ResultCard
             matchData={matchData}
             baseline={baselineResult}
@@ -443,9 +432,10 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
             editType={editType}
             selectedBallIndex={selectedBallIndex}
             swing={counterfactualResult.winProb - baselineResult.winProb}
-            pValue={0.05} // Will be calculated properly
+            pValue={0.05}
             onNewEdit={() => {
               setShowResultCard(false);
+              setGifFinished(false);
               setSelectedBallIndex(null);
               setBaselineResult(null);
               setCounterfactualResult(null);
