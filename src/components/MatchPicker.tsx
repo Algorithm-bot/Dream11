@@ -102,43 +102,7 @@ export function MatchPicker({ onSelect }: MatchPickerProps) {
 
   return (
     <div className="w-full max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="mb-8 animate-fade-in-down">
-        <h1 className="text-heading font-bold text-primary mb-3">SELECT CHASE</h1>
-        <p className="text-body text-secondary max-w-2xl">
-          SELECT A FAMOUS IPL SECOND-INNINGS CHASE TO EXPLORE WHAT-IF SCENARIOS.
-        </p>
-      </div>
-
-      {/* Intro for new users */}
-      <div className="card mb-10 p-5 animate-fade-in-up border-primary">
-        <div className="flex items-start gap-4">
-          <div
-            className="w-12 h-12 rounded-[4px] flex items-center justify-center flex-shrink-0"
-            style={{
-              background: 'var(--color-primary-light)',
-              border: '1px solid var(--color-primary)',
-            }}
-          >
-            <svg className="w-7 h-7 text-primary" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fillRule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </div>
-          <div>
-            <p className="font-brand font-semibold text-primary text-xs uppercase tracking-wider">
-              NEW TO THE WHAT-IF MACHINE?
-            </p>
-            <p className="text-body text-secondary mt-1 leading-relaxed">
-              PICK A MATCH, THEN CHANGE WHAT HAPPENED ON ANY BALL (LIKE TURNING A DOT BALL INTO A SIX).
-              WE'LL SIMULATE THE MATCH 5,000 TIMES TO SHOW HOW THAT MOMENT REWROTE HISTORY.
-            </p>
-          </div>
-        </div>
-      </div>
+      
 
       {/* 1. Curated / Featured Matches Section */}
       <section className="mb-12 animate-fade-in-up">

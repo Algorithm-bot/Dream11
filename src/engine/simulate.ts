@@ -1,6 +1,6 @@
 /**
- * Match simulation mechanics - pure TypeScript implementation.
- * Handles innings state, batting/bowling rules, and Monte Carlo simulation.
+- Match simulation mechanics - pure TypeScript implementation.
+- Handles innings state, batting/bowling rules, and Monte Carlo simulation.
  */
 
 import {
@@ -67,7 +67,7 @@ export function createInitialInningsState(
     result: 'in_progress',
     runsToWin: target,
     ballsRemaining: MAX_LEGAL_BALLS,
-    rrr: target / 20 * 6, // initial RRR
+    rrr: (target / 20) * 6, // initial RRR
     crr: 0,
     pressureBucket: 0,
   };
@@ -142,7 +142,7 @@ export function selectNextBowler(
           score = (dotBalls / totalBalls) * 2 - (boundaryBalls / totalBalls) * 1.5 - (wicketBalls / totalBalls) * 0.5;
         }
       }
-      return { bowler: bowler, score };
+      return { bowler, score };
     });
 
     // Sort by score descending, add some randomness
@@ -208,9 +208,6 @@ export function processBall(
         nextBatter = ''; // all out
       }
       newState.nextBatterIndex += 1;
-    } else {
-      // Free hit runout - treat as dot but striker changes if odd runs
-      // (handled below)
     }
   }
 
@@ -352,8 +349,8 @@ export interface SimulateRemainderOptions {
   pressureAdjustment: PressureAdjustment;
   matchSeason: string | number;
   seed: number;
-  prefixBalls?: BallState[]; // fixed prefix balls to replay
-  edits?: Edit[]; // counterfactual edits to apply
+  prefixBalls?: BallState[]; // fixed historical balls strictly BEFORE the first edit
+  edits?: Edit[]; // counterfactual edits to apply during simulation
 }
 
 export function simulateRemainder(
@@ -376,47 +373,27 @@ export function simulateRemainder(
 
   const prng = new Mulberry32(seed);
   let state = { ...initialState };
+  let activeBattingOrder = [...battingOrder];
+  let activeAvailableBowlers = [...availableBowlers];
   const ballLog: BallState[] = [];
+  const appliedEdits = new Set<string>();
 
-  // Replay prefix balls
+  // 1. Deterministically replay historical balls strictly BEFORE the earliest edit
   for (const prefixBall of prefixBalls) {
-    // Apply any edit that affects this ball
-    const edit = edits.find(e =>
-      e.type === 'change_ball' && e.over === prefixBall.over && e.ball === prefixBall.ball
-      || e.type === 'reprieve' && e.over === prefixBall.over && e.ball === prefixBall.ball
-      || e.type === 'add_wicket' && e.over === prefixBall.over && e.ball === prefixBall.ball
-    );
-
-    let outcome = prefixBall.outcome;
-    let batterRuns = prefixBall.batterRuns;
-    let extras = prefixBall.extras;
-    let totalRuns = prefixBall.totalRuns;
-    let isFreeHit = prefixBall.isFreeHit || false;
-
-    if (edit) {
-      if (edit.type === 'change_ball') {
-        outcome = edit.newOutcome;
-        batterRuns = getBatterRuns(outcome);
-        extras = edit.runs ?? (outcome === 'wide' || outcome === 'noball' ? 1 : 0);
-        totalRuns = batterRuns + extras;
-      } else if (edit.type === 'reprieve') {
-        outcome = edit.runsInstead > 0 ? String(edit.runsInstead) as OutcomeCategory : 'dot';
-        batterRuns = edit.runsInstead;
-        extras = 0;
-        totalRuns = edit.runsInstead;
-      } else if (edit.type === 'add_wicket') {
-        outcome = 'wicket';
-        batterRuns = 0;
-        extras = 0;
-        totalRuns = 0;
-      }
-    }
-
-    // Process the ball
     const result = processBall(
-      state, outcome, batterRuns, extras, totalRuns, isFreeHit,
-      battingOrder, bowlingOrder, availableBowlers,
-      playerRates, playerIds, matchSeason, prng
+      state,
+      prefixBall.outcome,
+      prefixBall.batterRuns,
+      prefixBall.extras,
+      prefixBall.totalRuns,
+      prefixBall.isFreeHit || false,
+      activeBattingOrder,
+      bowlingOrder,
+      activeAvailableBowlers,
+      playerRates,
+      playerIds,
+      matchSeason,
+      prng
     );
 
     state = result.state;
@@ -432,41 +409,129 @@ export function simulateRemainder(
     }
   }
 
-  // Simulate remainder
+  // 2. Simulate remainder from the earliest edit point onward, enforcing ALL edits at their (over, ball)
   while (!state.isChaseOver && state.over <= MAX_OVERS && state.wickets < MAX_WICKETS) {
-    // Note: swap_player with 'start' is handled before simulation begins
-    // Mid-innings swap_player edits are not yet implemented
+    const currentBallNum = state.ballInOver + 1;
+    const ballKey = `${state.over}.${currentBallNum}`;
 
-    // Get outcome probabilities
-    const probCtx = {
-      batterId: state.striker,
-      bowlerId: state.bowler,
-      phase: getPhase(state.over),
-      wicketsInHand: MAX_WICKETS - state.wickets,
-      rrr: state.rrr,
-      isFreeHit: state.ballInOver > 0 && ballLog.length > 0 && ballLog[ballLog.length - 1].outcome === 'noball',
-      context: {
-        leagueRates,
-        playerRates,
-        playerIds,
-        shrinkageK: 60,
-        pressureAdjustment,
-        matchDate: new Date(),
-      },
-      matchSeason,
-    };
+    // Apply any mid-innings player swap scheduled for this delivery
+    for (let idx = 0; idx < edits.length; idx++) {
+      const e = edits[idx];
+      const swapKey = `swap_${idx}_${ballKey}`;
+      if (
+        e.type === 'swap_player' &&
+        e.fromBall &&
+        typeof e.fromBall === 'object' &&
+        e.fromBall.over === state.over &&
+        e.fromBall.ball === currentBallNum &&
+        !appliedEdits.has(swapKey)
+      ) {
+        appliedEdits.add(swapKey);
+        const inPlayerName = Object.entries(playerIds).find(([_, id]) => id === e.inPlayerId)?.[0];
+        if (inPlayerName) {
+          if (e.role === 'bat') {
+            if (playerIds[state.striker] === e.outPlayerId || state.striker === e.outPlayerId) {
+              state.striker = inPlayerName;
+            }
+            const orderIdx = activeBattingOrder.findIndex(
+              name => playerIds[name] === e.outPlayerId || name === e.outPlayerId
+            );
+            if (orderIdx !== -1) {
+              activeBattingOrder[orderIdx] = inPlayerName;
+            }
+          } else if (e.role === 'bowl') {
+            if (playerIds[state.bowler] === e.outPlayerId || state.bowler === e.outPlayerId) {
+              state.bowler = inPlayerName;
+            }
+            const bowlIdx = activeAvailableBowlers.findIndex(
+              name => playerIds[name] === e.outPlayerId || name === e.outPlayerId
+            );
+            if (bowlIdx !== -1) {
+              activeAvailableBowlers[bowlIdx] = inPlayerName;
+            }
+          }
+        }
+      }
+    }
 
-    const { probs } = getBallOutcomeProbs(probCtx);
-    const outcome = sampleOutcome(probs, prng);
-    const batterRuns = getBatterRuns(outcome);
-    const extras = outcome === 'wide' || outcome === 'noball' ? 1 : 0;
-    const totalRuns = batterRuns + extras;
+    // Check if there is an unapplied ball edit for this exact (over, ball)
+    const activeEdit = !appliedEdits.has(ballKey)
+      ? edits.find(
+          e =>
+            (e.type === 'change_ball' || e.type === 'reprieve' || e.type === 'add_wicket') &&
+            e.over === state.over &&
+            e.ball === currentBallNum
+        )
+      : undefined;
+
+    let outcome: OutcomeCategory;
+    let batterRuns: number;
+    let extras: number;
+    let totalRuns: number;
+
+    if (activeEdit) {
+      appliedEdits.add(ballKey);
+
+      if (activeEdit.type === 'change_ball') {
+        outcome = activeEdit.newOutcome;
+        batterRuns = getBatterRuns(outcome);
+        extras = activeEdit.runs ?? (outcome === 'wide' || outcome === 'noball' ? 1 : 0);
+        totalRuns = batterRuns + extras;
+      } else if (activeEdit.type === 'reprieve') {
+        outcome = activeEdit.runsInstead > 0 ? (String(activeEdit.runsInstead) as OutcomeCategory) : 'dot';
+        batterRuns = activeEdit.runsInstead;
+        extras = 0;
+        totalRuns = activeEdit.runsInstead;
+      } else {
+        // add_wicket
+        outcome = 'wicket';
+        batterRuns = 0;
+        extras = 0;
+        totalRuns = 0;
+      }
+    } else {
+      // Sample outcome probabilistically from batter/bowler/league rates
+      const probCtx = {
+        batterId: state.striker,
+        bowlerId: state.bowler,
+        phase: getPhase(state.over),
+        wicketsInHand: MAX_WICKETS - state.wickets,
+        rrr: state.rrr,
+        isFreeHit: state.ballInOver > 0 && ballLog.length > 0 && ballLog[ballLog.length - 1].outcome === 'noball',
+        context: {
+          leagueRates,
+          playerRates,
+          playerIds,
+          shrinkageK: 60,
+          pressureAdjustment,
+          matchDate: new Date(),
+        },
+        matchSeason,
+      };
+
+      const { probs } = getBallOutcomeProbs(probCtx);
+      outcome = sampleOutcome(probs, prng);
+      batterRuns = getBatterRuns(outcome);
+      extras = outcome === 'wide' || outcome === 'noball' ? 1 : 0;
+      totalRuns = batterRuns + extras;
+    }
+
     const isFreeHit = outcome === 'noball';
 
     const result = processBall(
-      state, outcome, batterRuns, extras, totalRuns, isFreeHit,
-      battingOrder, bowlingOrder, availableBowlers,
-      playerRates, playerIds, matchSeason, prng
+      state,
+      outcome,
+      batterRuns,
+      extras,
+      totalRuns,
+      isFreeHit,
+      activeBattingOrder,
+      bowlingOrder,
+      activeAvailableBowlers,
+      playerRates,
+      playerIds,
+      matchSeason,
+      prng
     );
 
     state = result.state;
@@ -488,42 +553,48 @@ export function simulateRemainder(
 export function simulateMatch(options: FullSimOptions): SimResult {
   const { matchData, leagueRates, playerRates, pressureAdjustment, config, edit, edits, onProgress } = options;
   const { target, battingTeam, bowlingTeam, battingOrder, bowlingOrder, availableBowlers, playerIds, ballLog, season } = matchData;
-  const { iterations = 5000, seed = 12345 } = config;
+  const iterations = config.iterations ?? (config as any).nSims ?? 5000;
+  const seed = config.seed ?? 12345;
 
   // Combine single edit (deprecated) and multiple edits
   const allEdits: Edit[] = [];
   if (edit) allEdits.push(edit);
   if (edits) allEdits.push(...edits);
 
-  // Find the edit point (first ball affected by any edit)
-  let editPoint = ballLog.length; // default: simulate from start
+  // Find the earliest ball affected by any edit so baseline and counterfactual
+  // diverge at the exact same historical point
+  let firstEditPoint = ballLog.length; // default: simulate from end if no edits
   for (const e of allEdits) {
     if (e.type === 'change_ball' || e.type === 'reprieve' || e.type === 'add_wicket') {
       const idx = ballLog.findIndex((b: BallState) => b.over === e.over && b.ball === e.ball);
-      if (idx !== -1 && idx < editPoint) editPoint = idx;
+      if (idx !== -1 && idx < firstEditPoint) firstEditPoint = idx;
     } else if (e.type === 'swap_player' && e.fromBall === 'start') {
-      editPoint = 0;
-    } else if (e.type === 'swap_player' && e.fromBall && typeof e.fromBall === 'object' && 'over' in e.fromBall && 'ball' in e.fromBall) {
+      firstEditPoint = 0;
+    } else if (
+      e.type === 'swap_player' &&
+      e.fromBall &&
+      typeof e.fromBall === 'object' &&
+      'over' in e.fromBall &&
+      'ball' in e.fromBall
+    ) {
       const fb = e.fromBall as { over: number; ball: number };
       const idx = ballLog.findIndex((b: BallState) => b.over === fb.over && b.ball === fb.ball);
-      if (idx !== -1 && idx < editPoint) editPoint = idx;
+      if (idx !== -1 && idx < firstEditPoint) firstEditPoint = idx;
     }
   }
 
-  // Split ball log into prefix and remainder
-  // Include the edit ball in prefix so the edit gets applied during replay
-  const prefixBalls = ballLog.slice(0, editPoint + 1);
-  ballLog.slice(editPoint + 1); // remainder balls (unused but kept for clarity)
+  // Replay historical balls strictly BEFORE the earliest edit
+  const prefixBalls = firstEditPoint < ballLog.length ? ballLog.slice(0, firstEditPoint) : ballLog;
 
   // Create initial state (from start of innings)
-  let initialState = createInitialInningsState(
+  const initialState = createInitialInningsState(
     battingTeam, bowlingTeam, target, battingOrder, bowlingOrder
   );
 
   // Apply all swap_player edits that are at start
-  let editedBattingOrder = [...battingOrder];
-  let editedAvailableBowlers = [...availableBowlers];
-  let editedBowlingOrder = { ...bowlingOrder };
+  const editedBattingOrder = [...battingOrder];
+  const editedAvailableBowlers = [...availableBowlers];
+  const editedBowlingOrder = { ...bowlingOrder };
 
   for (const e of allEdits) {
     if (e.type === 'swap_player' && e.fromBall === 'start') {
@@ -547,30 +618,27 @@ export function simulateMatch(options: FullSimOptions): SimResult {
     }
   }
 
-  // Run baseline simulation (no edits) from edit point
-  // Use SAME seed for both to get common random numbers
-
-  // First, run baseline by replaying prefix then simulating
+  // First, run baseline by replaying prefix then simulating from firstEditPoint with NO edits
   const baseResult = runSimulation({
     initialState,
-    battingOrder: editedBattingOrder,
-    bowlingOrder: editedBowlingOrder,
-    availableBowlers: editedAvailableBowlers,
+    battingOrder,
+    bowlingOrder,
+    availableBowlers,
     leagueRates,
     playerRates,
     playerIds,
     pressureAdjustment,
     matchSeason: season,
-    seed, // use the seed from config for common random numbers
+    seed,
     prefixBalls,
-    edits: [], // no edits for baseline
+    edits: [],
     iterations,
     onProgress: (completed, total, wins) => {
       onProgress?.({ completed, total, baselineWins: wins, editedWins: 0 });
     },
   });
 
-  // Then run edited simulation with same seed (common random numbers)
+  // Then run edited simulation with SAME seed (common random numbers) and ALL edits
   const editedResult = runSimulation({
     initialState,
     battingOrder: editedBattingOrder,
@@ -581,7 +649,7 @@ export function simulateMatch(options: FullSimOptions): SimResult {
     playerIds,
     pressureAdjustment,
     matchSeason: season,
-    seed, // SAME seed for common random numbers
+    seed,
     prefixBalls,
     edits: allEdits,
     iterations,
@@ -597,8 +665,8 @@ export function simulateMatch(options: FullSimOptions): SimResult {
 
   // 95% CI for delta
   const se = Math.sqrt(
-    (baselineWinPct / 100) * (1 - baselineWinPct / 100) / iterations +
-    (editedWinPct / 100) * (1 - editedWinPct / 100) / iterations
+    ((baselineWinPct / 100) * (1 - baselineWinPct / 100)) / iterations +
+    ((editedWinPct / 100) * (1 - editedWinPct / 100)) / iterations
   );
   const ci: [number, number] = [deltaPct - 1.96 * se * 100, deltaPct + 1.96 * se * 100];
 
@@ -607,6 +675,9 @@ export function simulateMatch(options: FullSimOptions): SimResult {
   const scoreDist = aggregateScoreDist(baseResult, editedResult);
   const expectedScore = editedResult.scores.reduce((a, b) => a + b, 0) / iterations;
   const trajectories = editedResult.trajectories.slice(0, 40);
+
+  const actualChaseRuns = ballLog.reduce((sum: number, b: BallState) => sum + b.totalRuns, 0);
+  const chaseSucceeded = actualChaseRuns >= target;
 
   return {
     baselineWinPct: Math.round(baselineWinPct * 10) / 10,
@@ -618,8 +689,10 @@ export function simulateMatch(options: FullSimOptions): SimResult {
     expectedFinalScore: Math.round(expectedScore * 10) / 10,
     sampleTrajectories: trajectories,
     realResult: {
-      winner: matchData.battingTeam, // TODO: determine from actual result
-      margin: 'TBD',
+      winner: chaseSucceeded ? battingTeam : bowlingTeam,
+      margin: chaseSucceeded
+        ? `${MAX_WICKETS - ballLog.filter((b: BallState) => b.wicket).length} wickets`
+        : `${target - actualChaseRuns} runs`,
     },
   };
 }

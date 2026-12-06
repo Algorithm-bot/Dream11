@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Home } from './pages/Home'
 import { MatchPage } from './pages/Match'
 import { HowItWorks } from './pages/HowItWorks'
-import { Header } from './components/Header'
 import type { MatchSummary, Edit, SimResult } from './types'
 
 type Screen = 'home' | 'match' | 'how-it-works'
@@ -40,8 +39,6 @@ function App() {
   }
 
   const handleWhatIfSubmit = (text: string) => {
-    // For now, just navigate to the first curated match with the text
-    // In a full implementation, this would parse the text via the AI API
     console.log('What-if submitted:', text)
   }
 
@@ -70,12 +67,12 @@ function App() {
 
   return (
     <div className="min-h-screen">
-      {/* Skip to main content link */}
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded focus:border-2 focus:border-primary">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded focus:border-2 focus:border-primary"
+      >
         Skip to main content
       </a>
-
-      <Header onHomeClick={handleBackToHome} />
 
       <main id="main-content" role="main" className="relative z-10">
         {state.screen === 'home' && (
