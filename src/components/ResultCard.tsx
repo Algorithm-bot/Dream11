@@ -4,7 +4,6 @@ import { SwingChart } from './SwingChart';
 import { DistributionChart } from './DistributionChart';
 import { NarrativeDisplay } from './NarrativeDisplay';
 import { formatPercentage } from '../lib/format';
-import { GlossaryTooltip, HelpIcon } from './GlossaryTooltip';
 
 interface ResultCardProps {
   matchData: FullMatchData;
@@ -39,7 +38,7 @@ export function ResultCard({
 
   const swingPercent = Math.abs(swing * 100);
   const isSignificant = pValue < 0.05;
-  const swingDirection = swing > 0 ? 'INCREASED' : 'DENTED';
+  const swingDirection = swing > 0 ? 'increased' : 'dented';
 
   // Generate swing points for chart
   useEffect(() => {
@@ -66,7 +65,7 @@ export function ResultCard({
       const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(cardRef.current, {
         quality: 0.95,
-        backgroundColor: '#0a0a0f',
+        backgroundColor: '#fafafa',
         pixelRatio: 2,
         cacheBust: true,
       });
@@ -77,23 +76,23 @@ export function ResultCard({
       // Fallback: copy text to clipboard
       const text = generateShareText();
       await navigator.clipboard.writeText(text);
-      alert('RESULTS COPIED TO CLIPBOARD!');
+      alert('Results copied to clipboard!');
     }
   };
 
   const generateShareText = () => {
     const winner = matchData.winner === battingTeam ? battingTeam : bowlingTeam;
-    return `WHAT-IF MACHINE RESULT
-${matchData.team1} VS ${matchData.team2} • TARGET ${matchData.target}
-ORIGINAL: ${winner} WON
+    return `What-If Machine Result
+${matchData.team1} vs ${matchData.team2} • Target ${matchData.target}
+Original: ${winner} won
 
-MY EDIT: ${getEditDescription(editType, selectedBallIndex)}
-BASELINE WIN %: ${formatPercentage(baseline.winProb)}
-NEW WIN %: ${formatPercentage(counterfactual.winProb)}
-SWING: ${swing > 0 ? '+' : ''}${swingPercent.toFixed(1)}PP
-${isSignificant ? 'STATISTICALLY SIGNIFICANT' : `NOT SIGNIFICANT (p=${pValue.toFixed(3)})`}
+My edit: ${getEditDescription(editType, selectedBallIndex)}
+Baseline win %: ${formatPercentage(baseline.winProb)}
+New win %: ${formatPercentage(counterfactual.winProb)}
+Swing: ${swing > 0 ? '+' : ''}${swingPercent.toFixed(1)}pp
+${isSignificant ? 'Statistically significant' : `Not significant (p=${pValue.toFixed(3)})`}
 
-SIMULATED 5,000 TIMES. WHATIFMACHINE.VERCEL.APP`;
+Simulated 5,000 times. whatifmachine.vercel.app`;
   };
 
   const handleDownloadImage = async () => {
@@ -107,7 +106,7 @@ SIMULATED 5,000 TIMES. WHATIFMACHINE.VERCEL.APP`;
 
   const handleCopyText = async () => {
     await navigator.clipboard.writeText(generateShareText());
-    alert('COPIED TO CLIPBOARD!');
+    alert('Copied to clipboard!');
   };
 
   return (
@@ -115,143 +114,109 @@ SIMULATED 5,000 TIMES. WHATIFMACHINE.VERCEL.APP`;
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-down">
         <div>
-          <h1 className="arcade-title mb-2">SIMULATION COMPLETE</h1>
-          <p className="text-gray-300 text-sm uppercase tracking-wider">
-            {matchData.team1} VS {matchData.team2} •
-            <GlossaryTooltip term="target" position="bottom">
-              TARGET {matchData.target}
-            </GlossaryTooltip>
+          <h1 className="text-heading font-bold mb-2">Simulation Complete</h1>
+          <p className="text-body text-secondary uppercase tracking-wider">
+            {matchData.team1} vs {matchData.team2} • Target {matchData.target}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <button onClick={onNewEdit} className="btn-secondary text-sm">NEW EDIT</button>
-          <button onClick={onBack} className="btn-secondary text-sm">BACK TO MATCHES</button>
+          <button onClick={onNewEdit} className="btn-secondary text-sm">New Edit</button>
+          <button onClick={onBack} className="btn-secondary text-sm">Back to Matches</button>
           <button onClick={generateShareImage} className="btn-secondary text-sm flex items-center gap-1">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
             </svg>
-            SHARE
+            Share
           </button>
         </div>
       </div>
 
       {/* Swing Summary Card */}
-      <div className={`card p-5 hover-lift ${swing > 0 ? 'border-neon-green' : 'border-neon-magenta'} animate-slide-in-right`}
+      <div className={`card-elevated p-5 hover-lift animate-slide-in-right ${swing > 0 ? 'border-success' : 'border-error'}`}
            style={{
              background: swing > 0
-               ? 'linear-gradient(135deg, #001a00 0%, #003300 100%)'
-               : 'linear-gradient(135deg, #2d0000 0%, #3d0000 100%)',
-             borderWidth: '3px'
+               ? 'linear-gradient(135deg, var(--color-success-light) 0%, var(--color-success-light)/50 100%)'
+               : 'linear-gradient(135deg, var(--color-error-light) 0%, var(--color-error-light)/50 100%)',
            }}>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
-          <div className="text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-1 text-xs text-gray-400 mb-2 uppercase tracking-wider">
-              BASELINE WIN PROBABILITY
-              <GlossaryTooltip term="chase" position="top">
-                <HelpIcon term="chase" label="WHAT IS BASELINE PROBABILITY?" />
-              </GlossaryTooltip>
-            </div>
-            <div className="arcade-title text-2xl text-neon-cyan">
-              {formatPercentage(baseline.winProb)}
-            </div>
-            <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">WHAT ACTUALLY HAPPENED</p>
+        <div className="stats-grid">
+          <div className="stat-card">
+            <div className="text-caption text-muted mb-2 uppercase tracking-wider">Baseline Win Probability</div>
+            <div className="stat-value text-primary font-bold">{formatPercentage(baseline.winProb)}</div>
+            <p className="stat-label text-caption text-muted">What actually happened</p>
           </div>
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full h-1" style={{ background: 'linear-gradient(90deg, transparent, rgba(0,255,204,0.3), transparent)' }} />
-            </div>
-            <div className="relative flex items-center justify-center">
-              <div className="flex items-center gap-4">
-                <div className="w-24 h-24 rounded border-4 flex items-center justify-center shadow-[8px_8px_0_rgba(0,0,0,0.5)] hover-lift"
-                     style={{
-                       background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                       borderColor: swing > 0 ? '#00ff66' : '#ff0066',
-                       boxShadow: swing > 0
-                         ? '8px 8px 0 rgba(0,0,0,0.5), 0 0 40px rgba(0,255,102,0.3)'
-                         : '8px 8px 0 rgba(0,0,0,0.5), 0 0 40px rgba(255,0,102,0.3)'
-                     }}>
-                  <span className={`arcade-title ${swing > 0 ? 'text-neon-green' : 'text-neon-magenta'}`}>
-                    {swing > 0 ? '+' : ''}{swingPercent.toFixed(1)}PP
-                  </span>
-                </div>
+          <div className="stat-card text-center">
+            <div className="flex items-center justify-center gap-4">
+              <div className="w-24 h-24 rounded-xl flex items-center justify-center hover-lift"
+                   style={{
+                     background: 'var(--color-bg-card)',
+                     border: `2px solid ${swing > 0 ? 'var(--color-success)' : 'var(--color-error)'}`,
+                     boxShadow: `var(--shadow-md), 0 0 30px ${swing > 0 ? 'rgba(5, 150, 105, 0.2)' : 'rgba(220, 38, 38, 0.2)'}`
+                   }}>
+                <span className={`text-3xl font-bold ${swing > 0 ? 'text-success' : 'text-error'}`}>
+                  {swing > 0 ? '+' : ''}{swingPercent.toFixed(1)}pp
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="text-center sm:text-right">
-            <div className="flex items-center justify-center sm:justify-end gap-1 text-xs text-gray-400 mb-2 uppercase tracking-wider">
-              COUNTERFACTUAL WIN PROBABILITY
-              <GlossaryTooltip term="chase" position="top">
-                <HelpIcon term="chase" label="WHAT IS COUNTERFACTUAL PROBABILITY?" />
-              </GlossaryTooltip>
-            </div>
-            <div className="arcade-title text-2xl text-neon-cyan">
-              {formatPercentage(counterfactual.winProb)}
-            </div>
-            <p className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">WITH YOUR EDIT APPLIED</p>
+          <div className="stat-card text-right">
+            <div className="text-caption text-muted mb-2 uppercase tracking-wider">Counterfactual Win Probability</div>
+            <div className="stat-value text-primary font-bold">{formatPercentage(counterfactual.winProb)}</div>
+            <p className="stat-label text-caption text-muted">With your edit applied</p>
           </div>
         </div>
 
-        <div className="mt-6 pt-6 border-t animate-fade-in-up" style={{ borderColor: '#003322' }}>
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-mono">
-            <span className={`font-bold ${swing > 0 ? 'text-neon-green' : 'text-neon-magenta'}`}>
-              YOUR EDIT <strong>{swingDirection} {battingTeam}'S WIN CHANCE BY {swingPercent.toFixed(1)} PERCENTAGE POINTS</strong>.
+        <div className="mt-6 pt-6 border-t border-[var(--color-border)] animate-fade-in-up">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-caption font-mono">
+            <span className={`font-semibold ${swing > 0 ? 'text-success' : 'text-error'}`}>
+              Your edit <strong>{swingDirection} {battingTeam}'s win chance by {swingPercent.toFixed(1)} percentage points</strong>.
             </span>
-            <GlossaryTooltip term="chase" position="top">
-              <span className={`badge ${isSignificant ? 'badge-green' : 'badge-amber'} px-3 py-1.5`}>
-                {isSignificant ? 'STATISTICALLY SIGNIFICANT (P < 0.05)' : `NOT SIGNIFICANT (P = ${pValue.toFixed(3)})`}
-                <HelpIcon term="chase" label="WHAT DOES P-VALUE MEAN?" />
-              </span>
-            </GlossaryTooltip>
-            <span className="text-gray-500 uppercase tracking-wider">BASED ON 5,000 SIMULATIONS PER SCENARIO</span>
+            <span className={`badge ${isSignificant ? 'badge-success' : 'badge-warning'} px-3 py-1.5`}>
+              {isSignificant ? 'Statistically significant (p < 0.05)' : `Not significant (p = ${pValue.toFixed(3)})`}
+            </span>
+            <span className="text-muted uppercase tracking-wider">Based on 5,000 simulations per scenario</span>
           </div>
 
           {/* Edit description */}
-          <div className="mt-4 p-4 rounded border-3 animate-fade-in-up"
+          <div className="mt-4 p-4 rounded-lg border animate-fade-in-up"
                style={{
-                 background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                 borderColor: '#003322'
+                 background: 'var(--color-bg-hover)',
+                 borderColor: 'var(--color-border)'
                }}>
-            <p className="text-sm text-gray-300 uppercase tracking-wider">
-              <strong className="text-white">YOUR EDIT:</strong> {getEditDescription(editType, selectedBallIndex)}
+            <p className="text-sm text-secondary">
+              <strong className="text-primary">Your edit:</strong> {getEditDescription(editType, selectedBallIndex)}
             </p>
-            <p className="text-sm text-gray-500 mt-1 uppercase tracking-wider">
-              REAL RESULT: {matchData.result}
+            <p className="text-sm text-muted mt-1">
+              Real result: {matchData.result}
             </p>
           </div>
         </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="animate-fade-in-up" role="tablist" aria-label="Result views" style={{ borderColor: '#003322' }}>
-        {[
-          { id: 'summary', label: 'SWING TIMELINE', icon: '📈', desc: 'HOW WIN PROBABILITY CHANGED BALL BY BALL' },
-          { id: 'distributions', label: 'DISTRIBUTIONS', icon: '📊', desc: 'RANGE OF POSSIBLE FINAL SCORES' },
-          { id: 'narrative', label: 'STORY', icon: '📖', desc: 'AI-GENERATED ALTERNATE TIMELINE NARRATIVE' },
-        ].map(tab => (
-          <button
-            key={tab.id}
-            role="tab"
-            id={`tab-${tab.id}`}
-            onClick={() => setActiveTab(tab.id as any)}
-            aria-selected={activeTab === tab.id}
-            aria-controls={`panel-${tab.id}`}
-            tabIndex={activeTab === tab.id ? 0 : -1}
-            className={`py-3 px-2 border-b-3 font-bold text-xs transition-all relative ${activeTab === tab.id ? 'border-neon-cyan text-neon-cyan' : 'border-transparent text-gray-500 hover:text-neon-cyan'}`}
-            title={tab.desc}
-          >
-            <span className="flex items-center gap-1 uppercase tracking-wider">
-              {tab.icon} {tab.label}
-              <GlossaryTooltip term="over" position="bottom">
-                <HelpIcon term="over" label={tab.desc} />
-              </GlossaryTooltip>
-            </span>
-            {activeTab === tab.id && (
-              <div className="absolute bottom-[-3px] left-1/2 -translate-x-1/2 w-2 h-2 rotate-45" style={{ background: '#00ffcc' }} />
-            )}
-          </button>
-        ))}
+      <div className="animate-fade-in-up" role="tablist" aria-label="Result views">
+        <div className="tabs" role="tablist">
+          {[
+            { id: 'summary', label: 'Swing Timeline', desc: 'How win probability changed ball by ball' },
+            { id: 'distributions', label: 'Distributions', desc: 'Range of possible final scores' },
+            { id: 'narrative', label: 'Story', desc: 'AI-generated alternate timeline narrative' },
+          ].map(tab => (
+            <button
+              key={tab.id}
+              role="tab"
+              id={`tab-${tab.id}`}
+              onClick={() => setActiveTab(tab.id as any)}
+              aria-selected={activeTab === tab.id}
+              aria-controls={`panel-${tab.id}`}
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              className={`tab ${activeTab === tab.id ? 'tab-active' : ''}`}
+              title={tab.desc}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Tab Content */}
@@ -263,13 +228,10 @@ SIMULATED 5,000 TIMES. WHATIFMACHINE.VERCEL.APP`;
       >
         {activeTab === 'summary' && (
           <div className="p-4 animate-fade-in-up">
-            <GlossaryTooltip term="over" position="top">
-              <p className="text-xs text-gray-500 mb-4 text-center uppercase tracking-wider">
-                TIMELINE SHOWS WIN PROBABILITY AT EACH <span className="font-bold cursor-help">OVER</span> (SET OF 6 BALLS)
-                <HelpIcon term="over" />
-              </p>
-            </GlossaryTooltip>
-            <SwingChart swingPoints={swingPoints} edit={{ type: editType as any, ballIndex: selectedBallIndex || 0 }} />
+            <p className="text-caption text-muted mb-4 text-center">Timeline shows win probability at each over (set of 6 balls)</p>
+            <div className="chart-container">
+              <SwingChart swingPoints={swingPoints} edit={{ type: editType as any, ballIndex: selectedBallIndex || 0 }} />
+            </div>
           </div>
         )}
       </div>
@@ -282,11 +244,13 @@ SIMULATED 5,000 TIMES. WHATIFMACHINE.VERCEL.APP`;
       >
         {activeTab === 'distributions' && (
           <div className="p-4 animate-fade-in-up">
-            <p className="text-xs text-gray-500 mb-4 text-center uppercase tracking-wider">SHOWS THE RANGE OF POSSIBLE FINAL SCORES FROM 5,000 SIMULATIONS</p>
-            <DistributionChart
-              baseline={baseline}
-              counterfactual={counterfactual}
-            />
+            <p className="text-caption text-muted mb-4 text-center">Shows the range of possible final scores from 5,000 simulations</p>
+            <div className="chart-container">
+              <DistributionChart
+                baseline={baseline}
+                counterfactual={counterfactual}
+              />
+            </div>
           </div>
         )}
       </div>
@@ -328,36 +292,37 @@ SIMULATED 5,000 TIMES. WHATIFMACHINE.VERCEL.APP`;
       </div>
 
       {/* Limitations Note */}
-      <div className="p-4 rounded border-3 animate-fade-in-up"
-           style={{
-             background: 'linear-gradient(135deg, #00001a 0%, #000033 100%)',
-             borderColor: '#0088cc'
-           }}>
-        <p className="text-xs text-gray-400 uppercase tracking-wider">
-          <strong className="text-gray-300">LIMITATIONS:</strong> THIS SIMULATION MODELS BATTING AND BOWLING OUTCOME RATES ONLY.
-          IT DOES NOT ACCOUNT FOR DROPPED CATCHES, CAPTAINCY DECISIONS, PITCH CONDITIONS, DEW, OR FIELDING.
-          THE RESULT IS A STATISTICAL ESTIMATE, NOT A PREDICTION OF WHAT WOULD HAVE HAPPENED.
+      <div className="alert-warning animate-fade-in-up">
+        <p className="text-caption text-muted">
+          <strong className="text-warning">Limitations:</strong> This simulation models batting and bowling outcome rates only.
+          It does not account for dropped catches, captaincy decisions, pitch conditions, dew, or fielding.
+          The result is a statistical estimate, not a prediction of what would have happened.
         </p>
       </div>
 
       {/* Share Modal */}
       {showShareModal && shareImage && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 crt-effect" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-          <div className="card p-6 max-w-md w-full" style={{ background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)', borderColor: '#00ffcc', borderWidth: '4px' }}>
-            <h3 id="share-modal-title" className="arcade-title text-sm mb-4">SHARE RESULT</h3>
+        <div className="fixed inset-0 bg-black/50 z-[var(--z-modal-backdrop)] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+          <div className="card-elevated p-6 max-w-md w-full max-h-[90vh] overflow-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 id="share-modal-title" className="text-heading font-bold">Share Result</h3>
+              <button
+                onClick={() => setShowShareModal(false)}
+                className="btn-ghost p-1"
+                aria-label="Close share modal"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
             <div className="mb-4">
-              <img src={shareImage} alt="Share card showing simulation results" className="w-full rounded border-3 shadow-[8px_8px_0_rgba(0,0,0,0.5)]" style={{ borderColor: '#003322' }} />
+              <img src={shareImage} alt="Share card showing simulation results" className="w-full rounded-lg border border-[var(--color-border)] shadow-lg" />
             </div>
             <div className="flex gap-3">
-              <button onClick={handleDownloadImage} className="flex-1 btn-primary text-sm">DOWNLOAD IMAGE</button>
-              <button onClick={handleCopyText} className="flex-1 btn-secondary text-sm">COPY TEXT</button>
+              <button onClick={handleDownloadImage} className="flex-1 btn-primary text-sm">Download Image</button>
+              <button onClick={handleCopyText} className="flex-1 btn-secondary text-sm">Copy Text</button>
             </div>
-            <button
-              onClick={() => setShowShareModal(false)}
-              className="w-full mt-3 text-gray-500 hover:text-neon-cyan text-sm uppercase tracking-wider"
-            >
-              [CLOSE]
-            </button>
           </div>
         </div>
       )}
@@ -368,14 +333,14 @@ SIMULATED 5,000 TIMES. WHATIFMACHINE.VERCEL.APP`;
 function getEditDescription(editType: string, ballIndex: number | null): string {
   switch (editType) {
     case 'change_ball':
-      return `CHANGE BALL ${ballIndex ? ballIndex + 1 : '?'} OUTCOME`;
+      return `Change ball ${ballIndex ? ballIndex + 1 : '?'} outcome`;
     case 'reprieve':
-      return `REPRIEVE ON BALL ${ballIndex ? ballIndex + 1 : '?'}`;
+      return `Reprieve on ball ${ballIndex ? ballIndex + 1 : '?'}`;
     case 'add_wicket':
-      return `ADD WICKET ON BALL ${ballIndex ? ballIndex + 1 : '?'}`;
+      return `Add wicket on ball ${ballIndex ? ballIndex + 1 : '?'}`;
     case 'swap_player':
-      return `SWAP BATTER ON BALL ${ballIndex ? ballIndex + 1 : '?'}`;
+      return `Swap batter on ball ${ballIndex ? ballIndex + 1 : '?'}`;
     default:
-      return 'UNKNOWN EDIT';
+      return 'Unknown edit';
   }
 }

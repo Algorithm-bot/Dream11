@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { MatchSummary } from '../types'
-import { GlossaryTooltip, HelpIcon } from './GlossaryTooltip'
 import { loadMatchIndex } from '../lib/data'
 
 interface MatchPickerProps {
@@ -14,10 +13,13 @@ export function MatchPicker({ onSelect }: MatchPickerProps) {
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [showAll, setShowAll] = useState(false)
+  const [seasonFilter, setSeasonFilter] = useState<string>('all')
+  const [teamFilter, setTeamFilter] = useState<string>('all')
+  const [resultFilter, setResultFilter] = useState<'all' | 'won' | 'failed'>('all')
 
   useEffect(() => {
-    loadMatchIndex()
-  }, [])
+  loadMatches()
+}, [])
 
   async function loadMatches() {
     try {
@@ -35,19 +37,43 @@ export function MatchPicker({ onSelect }: MatchPickerProps) {
     }
   }
 
-  const filteredMatches = matches.filter(m =>
-    m.team1.toLowerCase().includes(search.toLowerCase()) ||
-    m.team2.toLowerCase().includes(search.toLowerCase()) ||
-    m.venue.toLowerCase().includes(search.toLowerCase()) ||
-    m.season.toString().includes(search)
-  )
+  // Extract unique seasons and teams for filter dropdowns
+  const allSeasons = useMemo(() => {
+    const seasons = new Set(matches.map(m => m.season.toString()))
+    return Array.from(seasons).sort((a, b) => parseInt(b) - parseInt(a)) // Descending order
+  }, [matches])
 
-  const curatedFiltered = curatedMatches.filter(m =>
-    m.team1.toLowerCase().includes(search.toLowerCase()) ||
-    m.team2.toLowerCase().includes(search.toLowerCase()) ||
-    m.venue.toLowerCase().includes(search.toLowerCase()) ||
-    m.season.toString().includes(search)
-  )
+  const allTeams = useMemo(() => {
+    const teams = new Set<string>()
+    matches.forEach(m => {
+      teams.add(m.team1)
+      teams.add(m.team2)
+    })
+    return Array.from(teams).sort()
+  }, [matches])
+
+  const applyFilters = (matchList: MatchSummary[]) => {
+    return matchList.filter(m => {
+      const matchesSearch = !search ||
+        m.team1.toLowerCase().includes(search.toLowerCase()) ||
+        m.team2.toLowerCase().includes(search.toLowerCase()) ||
+        m.venue.toLowerCase().includes(search.toLowerCase()) ||
+        m.season.toString().includes(search)
+
+      const matchesSeason = seasonFilter === 'all' || m.season.toString() === seasonFilter
+      const matchesTeam = teamFilter === 'all' || m.team1 === teamFilter || m.team2 === teamFilter
+      const matchesResult = resultFilter === 'all' ||
+        (resultFilter === 'won' && m.winner === m.team2) ||
+        (resultFilter === 'failed' && m.winner !== m.team2)
+
+      return matchesSearch && matchesSeason && matchesTeam && matchesResult
+    })
+  }
+
+  const filteredMatches = useMemo(() => applyFilters(matches), [matches, search, seasonFilter, teamFilter, resultFilter])
+  const curatedFiltered = useMemo(() => applyFilters(curatedMatches), [curatedMatches, search, seasonFilter, teamFilter, resultFilter])
+
+  const hasActiveFilters = seasonFilter !== 'all' || teamFilter !== 'all' || resultFilter !== 'all' || search !== ''
 
   if (loading) {
     return (
@@ -87,29 +113,93 @@ export function MatchPicker({ onSelect }: MatchPickerProps) {
       <div className="mb-8 animate-fade-in-down">
         <h1 className="arcade-title mb-3 flex items-center gap-3">
           <span>SELECT CHASE</span>
-          <GlossaryTooltip term="chase" position="top">
-            <HelpIcon term="chase" label="WHAT IS A CHASE/RUN CHASE?" />
-          </GlossaryTooltip>
         </h1>
         <p className="text-gray-300 text-lg max-w-2xl">
           SELECT A FAMOUS IPL SECOND-INNINGS CHASE TO EXPLORE WHAT-IF SCENARIOS.
-          <GlossaryTooltip term="innings" position="top">
-            <HelpIcon term="innings" label="WHAT IS AN INNINGS?" />
-          </GlossaryTooltip>
         </p>
       </div>
 
       <div className="mb-6">
-        <label htmlFor="match-search" className="sr-only">SEARCH MATCHES</label>
-        <input
-          id="match-search"
-          type="text"
-          placeholder="SEARCH BY TEAM, VENUE, SEASON..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="input max-w-xs"
-          aria-label="SEARCH MATCHES"
-        />
+        <div className="flex flex-col sm:flex-row gap-3 mb-4">
+          <label htmlFor="match-search" className="sr-only">SEARCH MATCHES</label>
+          <input
+            id="match-search"
+            type="text"
+            placeholder="SEARCH BY TEAM, VENUE, SEASON..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="input flex-1 sm:max-w-xs"
+            aria-label="SEARCH MATCHES"
+          />
+        </div>
+
+        {/* Filter Controls */}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Season/Year Filter */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="season-filter" className="text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">SEASON</label>
+            <select
+              id="season-filter"
+              value={seasonFilter}
+              onChange={e => setSeasonFilter(e.target.value)}
+              className="input w-auto min-w-[140px] text-sm"
+              aria-label="FILTER BY SEASON"
+            >
+              <option value="all">ALL SEASONS</option>
+              {allSeasons.map(season => (
+                <option key={season} value={season}>{season}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Team Filter */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="team-filter" className="text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">TEAM</label>
+            <select
+              id="team-filter"
+              value={teamFilter}
+              onChange={e => setTeamFilter(e.target.value)}
+              className="input w-auto min-w-[180px] text-sm"
+              aria-label="FILTER BY TEAM"
+            >
+              <option value="all">ALL TEAMS</option>
+              {allTeams.map(team => (
+                <option key={team} value={team}>{team}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Result Filter */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="result-filter" className="text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">RESULT</label>
+            <select
+              id="result-filter"
+              value={resultFilter}
+              onChange={e => setResultFilter(e.target.value as 'all' | 'won' | 'failed')}
+              className="input w-auto min-w-[140px] text-sm"
+              aria-label="FILTER BY RESULT"
+            >
+              <option value="all">ALL RESULTS</option>
+              <option value="won">CHASE WON</option>
+              <option value="failed">CHASE FAILED</option>
+            </select>
+          </div>
+
+          {/* Clear Filters Button */}
+          {hasActiveFilters && (
+            <button
+              onClick={() => {
+                setSearch('')
+                setSeasonFilter('all')
+                setTeamFilter('all')
+                setResultFilter('all')
+              }}
+              className="btn-secondary text-sm ml-auto"
+            >
+              CLEAR FILTERS
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Intro for new users */}
@@ -232,15 +322,13 @@ function MatchCard({ match, onSelect, featured }: MatchCardProps) {
 
       <div className="flex items-center justify-between text-xs relative z-10">
         <div className="flex items-center gap-2">
-          <GlossaryTooltip term="target" position="top">
-            <span className="font-mono text-neon-cyan font-bold cursor-help px-3 py-1 rounded border-2"
-                  style={{
-                    background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                    borderColor: '#003322'
-                  }}>
-              TARGET: {match.target}
-            </span>
-          </GlossaryTooltip>
+          <span className="font-mono text-neon-cyan font-bold cursor-help px-3 py-1 rounded border-2"
+                style={{
+                  background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
+                  borderColor: '#003322'
+                }}>
+            TARGET: {match.target}
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <span className={`badge ${isChaseWon ? 'badge-green' : 'badge-red'} px-3 py-1 flex items-center gap-1`}>
@@ -265,24 +353,20 @@ function MatchCard({ match, onSelect, featured }: MatchCardProps) {
 
       <div className="mt-4 pt-4 border-t relative z-10" style={{ borderColor: '#003322' }}>
         <div className="flex items-center justify-between text-xs">
-          <GlossaryTooltip term="ball" position="top">
-            <span className="cursor-help flex items-center gap-1 text-gray-400 hover:text-neon-cyan transition-colors font-mono">
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              {match.second_balls_legal} BALLS
-            </span>
-          </GlossaryTooltip>
-          <GlossaryTooltip term="wicket" position="top">
-            <span className="cursor-help flex items-center gap-1 text-gray-400 hover:text-neon-magenta transition-colors font-mono">
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              {match.margin_wickets !== undefined
-                ? `BY ${match.margin_wickets} WKTS`
-                : `BY ${match.margin_runs} RUNS`}
-            </span>
-          </GlossaryTooltip>
+          <span className="cursor-help flex items-center gap-1 text-gray-400 hover:text-neon-cyan transition-colors font-mono">
+            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {match.second_balls_legal} BALLS
+          </span>
+          <span className="cursor-help flex items-center gap-1 text-gray-400 hover:text-neon-magenta transition-colors font-mono">
+            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {match.margin_wickets !== undefined
+              ? `BY ${match.margin_wickets} WKTS`
+              : `BY ${match.margin_runs} RUNS`}
+          </span>
         </div>
       </div>
     </button>

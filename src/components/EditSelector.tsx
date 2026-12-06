@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { FullMatchData, BallData, Edit, EditType } from '../types'
 import { getTeamColors } from '../lib/teamColors'
-import { GlossaryTooltip, HelpIcon } from './GlossaryTooltip'
 
 interface EditSelectorProps {
   matchData: FullMatchData
@@ -22,15 +21,15 @@ export function EditSelector({ matchData, onSelect, onCancel }: EditSelectorProp
   const availableReplacements = battingTeamPlayers.filter(p => p !== currentBatter)
 
   const OUTCOMES = [
-    { value: 'dot', label: 'DOT (0)', runs: 0, desc: 'NO RUNS SCORED', glossary: 'dotBall' },
-    { value: '1', label: '1 RUN', runs: 1, desc: 'SINGLE RUN', glossary: 'run' },
-    { value: '2', label: '2 RUNS', runs: 2, desc: 'TWO RUNS', glossary: 'run' },
-    { value: '3', label: '3 RUNS', runs: 3, desc: 'THREE RUNS (RARE)', glossary: 'run' },
-    { value: '4', label: 'FOUR', runs: 4, desc: 'BOUNDARY (BOUNCES FIRST)', glossary: 'boundary' },
-    { value: '6', label: 'SIX', runs: 6, desc: 'BOUNDARY (ON THE FULL)', glossary: 'boundary' },
-    { value: 'wicket', label: 'WICKET', runs: 0, desc: 'BATTER GETS OUT', glossary: 'wicket' },
-    { value: 'wide', label: 'WIDE', runs: 1, desc: 'BALL TOO WIDE - 1 RUN + RE-BOWL', glossary: 'wide' },
-    { value: 'noball', label: 'NO-BALL', runs: 1, desc: 'ILLEGAL DELIVERY - 1 RUN + FREE HIT', glossary: 'noBall' },
+    { value: 'dot', label: 'Dot (0)', runs: 0, desc: 'No runs scored' },
+    { value: '1', label: '1 Run', runs: 1, desc: 'Single run' },
+    { value: '2', label: '2 Runs', runs: 2, desc: 'Two runs' },
+    { value: '3', label: '3 Runs', runs: 3, desc: 'Three runs (rare)' },
+    { value: '4', label: 'Four', runs: 4, desc: 'Boundary (bounces first)' },
+    { value: '6', label: 'Six', runs: 6, desc: 'Boundary (on the full)' },
+    { value: 'wicket', label: 'Wicket', runs: 0, desc: 'Batter gets out' },
+    { value: 'wide', label: 'Wide', runs: 1, desc: 'Ball too wide - 1 run + re-bowl' },
+    { value: 'noball', label: 'No-ball', runs: 1, desc: 'Illegal delivery - 1 run + free hit' },
   ]
 
   const handleSubmit = () => {
@@ -57,44 +56,36 @@ export function EditSelector({ matchData, onSelect, onCancel }: EditSelectorProp
   }
 
   return (
-    <div className="card p-5 animate-fade-in-up" style={{ borderColor: '#003322' }}>
+    <div className="card-elevated p-5 animate-fade-in-up">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="arcade-title text-sm">CHOOSE YOUR EDIT</h2>
-        <button onClick={onCancel} className="btn-secondary px-3 py-1 text-xs">
-          [X]
+        <h2 className="text-subheading font-bold text-primary">Choose Your Edit</h2>
+        <button onClick={onCancel} className="btn-ghost p-2" aria-label="Close">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
 
       {/* Edit Type Selector */}
       <div className="mb-5 animate-fade-in-up">
-        <label className="block text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider flex items-center gap-2">
-          EDIT MODE
-          <GlossaryTooltip term="over" position="top">
-            <HelpIcon term="over" label="WHAT DOES EDIT MODE MEAN?" />
-          </GlossaryTooltip>
+        <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider">
+          Edit Mode
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {([
-            { type: 'change_ball' as EditType, label: 'CHANGE OUTCOME', desc: 'PICK NEW RESULT', icon: '✏️' },
-            { type: 'reprieve' as EditType, label: 'REPRIEVE', desc: 'SAVE BATTER', icon: '🛡️' },
-            { type: 'add_wicket' as EditType, label: 'ADD WICKET', desc: 'FORCE DISMISSAL', icon: '🎯' },
-            { type: 'swap_player' as EditType, label: 'SWAP PLAYER', desc: 'CHANGE BATTER', icon: '🔄' },
+            { type: 'change_ball' as EditType, label: 'Change Outcome', desc: 'Pick new result', icon: '✏️' },
+            { type: 'reprieve' as EditType, label: 'Reprieve', desc: 'Save batter', icon: '🛡️' },
+            { type: 'add_wicket' as EditType, label: 'Add Wicket', desc: 'Force dismissal', icon: '🎯' },
+            { type: 'swap_player' as EditType, label: 'Swap Player', desc: 'Change batter', icon: '🔄' },
           ]).map(({ type, label, desc, icon }) => (
             <button
               key={type}
               onClick={() => setEditType(type)}
-              className={`p-4 rounded border-3 text-left transition-all text-center hover-lift ${editType === type ? 'scale-105' : ''}`}
-              style={{
-                background: editType === type
-                  ? 'linear-gradient(135deg, rgba(0,255,204,0.2) 0%, rgba(0,204,255,0.1) 100%)'
-                  : 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                borderColor: editType === type ? '#00ffcc' : '#333333',
-                boxShadow: editType === type ? '4px 4px 0 rgba(0,0,0,0.3), 0 0 20px rgba(0,255,204,0.2)' : '3px 3px 0 rgba(0,0,0,0.3)',
-              }}
+              className={`card-interactive p-4 text-left transition-all text-center hover-lift ${editType === type ? 'ring-2 ring-primary' : ''}`}
             >
               <div className="text-2xl mb-1">{icon}</div>
-              <div className="font-bold text-neon-cyan text-xs uppercase tracking-wider">{label}</div>
-              <div className="text-[9px] text-gray-500 mt-1 uppercase tracking-wider">{desc}</div>
+              <div className="font-semibold text-primary text-sm uppercase tracking-wider">{label}</div>
+              <div className="text-caption text-muted mt-1 uppercase tracking-wider">{desc}</div>
             </button>
           ))}
         </div>
@@ -102,12 +93,9 @@ export function EditSelector({ matchData, onSelect, onCancel }: EditSelectorProp
 
       {/* Ball Selector */}
       <div className="mb-5 animate-fade-in-up">
-        <GlossaryTooltip term="ball" position="top">
-          <label className="block text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider cursor-help flex items-center gap-2">
-            SELECT BALL (LEGAL BALL #{ballIndex + 1} OF {balls.length})
-            <HelpIcon term="ball" label="WHAT IS A BALL/DELIVERY?" />
-          </label>
-        </GlossaryTooltip>
+        <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider">
+          Select Ball (Legal Ball #{ballIndex + 1} of {balls.length})
+        </label>
         <div className="relative">
           <input
             type="range"
@@ -115,16 +103,12 @@ export function EditSelector({ matchData, onSelect, onCancel }: EditSelectorProp
             max={balls.length - 1}
             value={ballIndex}
             onChange={e => setBallIndex(parseInt(e.target.value))}
-            className="w-full h-3 appearance-none cursor-pointer rounded"
+            className="slider"
             aria-label="Select ball number"
-            style={{
-              background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-              border: '2px solid #003322'
-            }}
           />
-          <div className="flex justify-between text-[9px] text-gray-500 font-mono uppercase tracking-wider mt-1">
-            <span>BALL 1</span>
-            <span>BALL {balls.length}</span>
+          <div className="flex justify-between text-caption text-muted font-mono mt-1">
+            <span>Ball 1</span>
+            <span>Ball {balls.length}</span>
           </div>
         </div>
 
@@ -136,32 +120,20 @@ export function EditSelector({ matchData, onSelect, onCancel }: EditSelectorProp
       <div className="mb-5 animate-fade-in-up">
         {editType === 'change_ball' && (
           <div>
-            <label className="block text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider flex items-center gap-2">
-              NEW OUTCOME
-              <GlossaryTooltip term="boundary" position="top">
-                <HelpIcon term="boundary" label="WHAT ARE THE POSSIBLE OUTCOMES?" />
-              </GlossaryTooltip>
+            <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider">
+              New Outcome
             </label>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {OUTCOMES.map(o => (
-                <GlossaryTooltip key={o.value} term={o.glossary} position="top">
-                  <button
-                    onClick={() => setNewOutcome(o.value)}
-                    className={`p-3 rounded border-3 text-center transition-all font-mono text-xs hover-lift ${newOutcome === o.value ? 'scale-105' : ''}`}
-                    title={o.desc}
-                    style={{
-                      background: newOutcome === o.value
-                        ? 'linear-gradient(135deg, rgba(0,255,204,0.2) 0%, rgba(0,204,255,0.1) 100%)'
-                        : 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                      borderColor: newOutcome === o.value ? '#00ffcc' : '#333333',
-                      color: newOutcome === o.value ? '#00ffcc' : '#cccccc',
-                      boxShadow: newOutcome === o.value ? '4px 4px 0 rgba(0,0,0,0.3), 0 0 20px rgba(0,255,204,0.2)' : '3px 3px 0 rgba(0,0,0,0.3)',
-                    }}
-                  >
-                    <div className="font-bold text-xs">{o.label}</div>
-                    <div className="text-[8px] text-gray-500 mt-1">{o.runs === 0 ? '0 RUNS' : o.runs === 1 ? '1 RUN' : o.runs + ' RUNS'}</div>
-                  </button>
-                </GlossaryTooltip>
+                <button
+                  key={o.value}
+                  onClick={() => setNewOutcome(o.value)}
+                  className={`card-interactive p-3 text-center transition-all font-mono text-xs hover-lift ${newOutcome === o.value ? 'ring-2 ring-primary' : ''}`}
+                  title={o.desc}
+                >
+                  <div className="font-semibold text-sm">{o.label}</div>
+                  <div className="text-caption text-muted mt-1">{o.runs === 0 ? '0 runs' : o.runs === 1 ? '1 run' : o.runs + ' runs'}</div>
+                </button>
               ))}
             </div>
           </div>
@@ -169,77 +141,57 @@ export function EditSelector({ matchData, onSelect, onCancel }: EditSelectorProp
 
         {editType === 'swap_player' && (
           <div>
-            <label className="block text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider flex items-center gap-2">
-              REPLACE WITH
-              <GlossaryTooltip term="batter" position="top">
-                <HelpIcon term="batter" label="WHAT IS A BATTER?" />
-              </GlossaryTooltip>
+            <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider">
+              Replace With
             </label>
             <select
               value={replacementPlayerId}
               onChange={e => setReplacementPlayerId(e.target.value)}
               className="input"
-              style={{
-                background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                borderColor: '#003322',
-                color: '#00ffcc'
-              }}
             >
-              <option value="">SELECT A PLAYER...</option>
+              <option value="">Select a player...</option>
               {availableReplacements.map(p => (
                 <option key={p} value={p}>{p}</option>
               ))}
             </select>
-            <p className="text-[10px] text-gray-500 mt-2 uppercase tracking-wider">
-              CURRENT BATTER: <span className="font-bold text-white">{currentBatter || 'UNKNOWN'}</span>
+            <p className="text-caption text-muted mt-2 uppercase tracking-wider">
+              Current batter: <span className="font-semibold text-primary">{currentBatter || 'Unknown'}</span>
             </p>
           </div>
         )}
 
         {editType === 'reprieve' && (
-          <GlossaryTooltip term="wicket" position="top">
-            <div className="p-4 rounded border-3 hover-lift"
-                 style={{
-                   background: 'linear-gradient(135deg, #2d1a00 0%, #3d2a00 100%)',
-                   borderColor: '#cc9900'
-                 }}>
-              <p className="text-yellow-300 text-xs uppercase tracking-wider">
-                THIS WILL TURN A WICKET ON THE SELECTED BALL INTO A DOT BALL (BATTER SURVIVES).
+          <div className="alert-warning hover-lift">
+            <p className="text-caption text-warning">
+              This will turn a wicket on the selected ball into a dot ball (batter survives).
+            </p>
+            {balls[ballIndex]?.wicket ? (
+              <p className="text-sm font-semibold text-warning mt-2 uppercase tracking-wider">
+                ✓ Ball {ballIndex + 1} has a wicket ({balls[ballIndex]?.player_out})
               </p>
-              {balls[ballIndex]?.wicket ? (
-                <p className="text-neon-yellow text-xs mt-2 font-bold uppercase tracking-wider">
-                  ✓ BALL {ballIndex + 1} HAS A WICKET ({balls[ballIndex]?.player_out})
-                </p>
-              ) : (
-                <p className="text-yellow-400 text-xs mt-2 uppercase tracking-wider">
-                  ⚠ BALL {ballIndex + 1} DOESN'T HAVE A WICKET. REPRIEVE WILL HAVE NO EFFECT.
-                </p>
-              )}
-            </div>
-          </GlossaryTooltip>
+            ) : (
+              <p className="text-sm text-muted mt-2 uppercase tracking-wider">
+                ⚠ Ball {ballIndex + 1} doesn't have a wicket. Reprieve will have no effect.
+              </p>
+            )}
+          </div>
         )}
 
         {editType === 'add_wicket' && (
-          <GlossaryTooltip term="wicket" position="top">
-            <div className="p-4 rounded border-3 hover-lift"
-                 style={{
-                   background: 'linear-gradient(135deg, #2d0000 0%, #3d0000 100%)',
-                   borderColor: '#cc0044'
-                 }}>
-              <p className="text-red-300 text-xs uppercase tracking-wider">
-                THIS WILL ADD A WICKET ON THE SELECTED BALL (BATTER DISMISSED).
+          <div className="alert-error hover-lift">
+            <p className="text-caption text-error">
+              This will add a wicket on the selected ball (batter dismissed).
+            </p>
+            {balls[ballIndex]?.wicket ? (
+              <p className="text-sm font-semibold text-error mt-2 uppercase tracking-wider">
+                ⚠ Ball {ballIndex + 1} already has a wicket.
               </p>
-              {balls[ballIndex]?.wicket ? (
-                <p className="text-neon-magenta text-xs mt-2 font-bold uppercase tracking-wider">
-                  ⚠ BALL {ballIndex + 1} ALREADY HAS A WICKET.
-                </p>
-              ) : (
-                <p className="text-red-400 text-xs mt-2 uppercase tracking-wider">
-                  CURRENT BATTER: <span className="font-bold text-white">{currentBatter || 'UNKNOWN'}</span>
-                </p>
-              )}
-            </div>
-          </GlossaryTooltip>
+            ) : (
+              <p className="text-sm text-muted mt-2 uppercase tracking-wider">
+                Current batter: <span className="font-semibold text-primary">{currentBatter || 'Unknown'}</span>
+              </p>
+            )}
+          </div>
         )}
       </div>
 
@@ -247,9 +199,9 @@ export function EditSelector({ matchData, onSelect, onCancel }: EditSelectorProp
       <button
         onClick={handleSubmit}
         disabled={!isValid()}
-        className="w-full btn-primary py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wider"
+        className="w-full btn-primary py-3 text-base disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        APPLY EDIT & SIMULATE
+        Apply Edit & Simulate
       </button>
     </div>
   )
@@ -263,35 +215,33 @@ function BallPreview({ ball, matchData }: { ball: BallData | undefined; matchDat
   const battingColors = getTeamColors(matchData.team2)
 
   return (
-    <div className="mt-4 p-4 rounded border-3 animate-fade-in-up"
-         style={{
-           background: `linear-gradient(135deg, ${battingColors.primary}11 0%, ${battingColors.primary}00 100%)`,
-           borderColor: battingColors.primary
-         }}>
+    <div className="card mt-4 p-4 hover-lift animate-fade-in-up border-l-4" style={{ borderColor: battingColors.primary }}>
       <div className="grid grid-cols-4 gap-4 text-center">
         <div>
-          <div className="font-bold text-white font-mono text-lg">{ball.over}.{ball.ball}</div>
-          <div className="text-[9px] text-gray-500 uppercase tracking-wider">OVER.BALL</div>
+          <div className="font-semibold text-primary font-mono text-lg">{ball.over}.{ball.ball}</div>
+          <div className="text-caption text-muted uppercase tracking-wider">Over.Ball</div>
         </div>
         <div>
-          <div className="font-medium text-white text-sm truncate">{ball.batter}</div>
-          <div className="text-[9px] text-gray-500 uppercase tracking-wider">BATTER</div>
+          <div className="font-medium text-primary text-sm truncate">{ball.batter}</div>
+          <div className="text-caption text-muted uppercase tracking-wider">Batter</div>
         </div>
         <div>
-          <div className="font-medium text-white text-sm truncate">{ball.bowler}</div>
-          <div className="text-[9px] text-gray-500 uppercase tracking-wider">BOWLER</div>
+          <div className="font-medium text-primary text-sm truncate">{ball.bowler}</div>
+          <div className="text-caption text-muted uppercase tracking-wider">Bowler</div>
         </div>
         <div>
-          <div className={`text-2xl font-bold ${isWicket ? 'text-neon-magenta' : runs >= 4 ? 'text-neon-green' : runs > 0 ? 'text-neon-cyan' : 'text-gray-500'}`}>
+          <div className={`text-2xl font-bold font-mono ${
+            isWicket ? 'text-error' : runs >= 4 ? 'text-success' : runs > 0 ? 'text-primary' : 'text-muted'
+          }`}>
             {isWicket ? 'W' : runs === 0 ? '•' : runs}
           </div>
-          <div className="text-[9px] text-gray-500 uppercase tracking-wider">{isWicket ? 'WICKET' : runs === 0 ? 'DOT' : `${runs} RUN${runs !== 1 ? 'S' : ''}`}</div>
+          <div className="text-caption text-muted uppercase tracking-wider">{isWicket ? 'Wicket' : runs === 0 ? 'Dot' : `${runs} run${runs !== 1 ? 's' : ''}`}</div>
         </div>
       </div>
-      <div className="mt-2 text-xs text-gray-400 font-mono uppercase tracking-wider">
-        RUNS SO FAR: {matchData.balls.slice(0, matchData.balls.indexOf(ball) + 1).reduce((sum, b) => sum + b.total_runs, 0)} / {matchData.target}
+      <div className="mt-2 text-caption text-muted font-mono uppercase tracking-wider">
+        Runs so far: {matchData.balls.slice(0, matchData.balls.indexOf(ball) + 1).reduce((sum, b) => sum + b.total_runs, 0)} / {matchData.target}
         {' '}•{' '}
-        WICKETS: {matchData.balls.slice(0, matchData.balls.indexOf(ball) + 1).filter(b => b.wicket).length}
+        Wickets: {matchData.balls.slice(0, matchData.balls.indexOf(ball) + 1).filter(b => b.wicket).length}
       </div>
     </div>
   )

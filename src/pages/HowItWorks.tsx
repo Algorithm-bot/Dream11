@@ -32,18 +32,12 @@ export function HowItWorks({ onBack }: { onBack: () => void }) {
     // Clear
     ctx.clearRect(0, 0, width, height);
 
-    // Background - retro dark
-    ctx.fillStyle = '#0a0a0f';
+    // Background - Liva AI light
+    ctx.fillStyle = '#fafafa';
     ctx.fillRect(0, 0, width, height);
 
-    // Scanlines overlay
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-    for (let y = 0; y < height; y += 4) {
-      ctx.fillRect(0, y, width, 2);
-    }
-
     // Grid
-    ctx.strokeStyle = '#003322';
+    ctx.strokeStyle = '#e5e7eb';
     ctx.lineWidth = 0.5;
     for (let i = 1; i <= 4; i++) {
       const x = margin.left + (i / 4) * innerWidth;
@@ -57,7 +51,7 @@ export function HowItWorks({ onBack }: { onBack: () => void }) {
     }
 
     // Perfect calibration line
-    ctx.strokeStyle = '#00ffcc';
+    ctx.strokeStyle = '#4f46e5';
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 4]);
     ctx.beginPath();
@@ -67,8 +61,8 @@ export function HowItWorks({ onBack }: { onBack: () => void }) {
     ctx.setLineDash([]);
 
     // Axes
-    ctx.strokeStyle = '#003322';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#d1d5db';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(margin.left, margin.top);
     ctx.lineTo(margin.left, height - margin.bottom);
@@ -82,7 +76,7 @@ export function HowItWorks({ onBack }: { onBack: () => void }) {
         const y = margin.top + (1 - bin.actual) * innerHeight;
 
         // Error bar (vertical)
-        ctx.strokeStyle = '#00ffcc';
+        ctx.strokeStyle = '#4f46e5';
         ctx.lineWidth = 2;
         ctx.beginPath();
         const yLower = margin.top + (1 - (bin.actual + 0.05)) * innerHeight;
@@ -91,21 +85,23 @@ export function HowItWorks({ onBack }: { onBack: () => void }) {
         ctx.lineTo(x, yUpper);
         ctx.stroke();
 
-        // Point - pixel style
-        ctx.fillStyle = '#00ffcc';
-        ctx.fillRect(x - 4, y - 4, 8, 8);
+        // Point - clean circle
+        ctx.fillStyle = '#4f46e5';
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, 2 * Math.PI);
+        ctx.fill();
 
         // Sample size indicator
-        ctx.fillStyle = '#666666';
-        ctx.font = '8px "VT323", monospace';
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '10px "Geist Mono", "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`N=${bin.count}`, x, y - 10);
+        ctx.fillText(`N=${bin.count}`, x, y - 12);
       });
     }
 
     // Labels
-    ctx.fillStyle = '#888888';
-    ctx.font = '10px "VT323", monospace';
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '10px "Geist Mono", "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     for (let i = 0; i <= 4; i++) {
       const val = i / 4;
@@ -117,153 +113,148 @@ export function HowItWorks({ onBack }: { onBack: () => void }) {
 
     // Axis titles
     ctx.textAlign = 'center';
-    ctx.font = '12px "Press Start 2P", cursive';
-    ctx.fillStyle = '#00ffcc';
-    ctx.fillText('PREDICTED WIN PROBABILITY', width / 2, height - 10);
+    ctx.font = '500 12px "Inter", system-ui, sans-serif';
+    ctx.fillStyle = '#4f46e5';
+    ctx.fillText('Predicted Win Probability', width / 2, height - 10);
     ctx.save();
     ctx.translate(15, height / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText('ACTUAL WIN FREQUENCY', 0, 0);
+    ctx.fillText('Actual Win Frequency', 0, 0);
     ctx.restore();
   }, [calibration]);
 
   return (
-    <div className="min-h-screen relative">
-      {/* Cricket background decorations */}
-      <div className="cricket-bg" aria-hidden="true" />
-      <div className="cricket-bat-bg" aria-hidden="true" />
-
+    <div className="min-h-screen bg-[var(--color-bg)]">
       <Header onHomeClick={onBack} />
 
-      <main className="container mx-auto px-4 py-6 max-w-4xl relative z-10">
+      <main className="container-main py-8 max-w-4xl relative z-10">
         <div className="mb-8 animate-fade-in-down">
-          <button onClick={onBack} className="btn-secondary text-xs mb-4" style={{ minWidth: 'auto', padding: '8px 16px' }}>
+          <button onClick={onBack} className="btn-secondary text-sm mb-4">
             <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            [BACK]
+            Back
           </button>
-          <h1 className="arcade-title mb-2">HOW IT WORKS</h1>
-          <p className="text-gray-300 text-sm uppercase tracking-wider">THE METHODOLOGY BEHIND THE WHAT-IF MACHINE, MODEL CALIBRATION, AND LIMITATIONS.</p>
+          <h1 className="text-heading font-bold text-primary mb-2">How It Works</h1>
+          <p className="text-secondary text-sm">The methodology behind the What-If Machine, model calibration, and limitations.</p>
         </div>
 
         {/* Model Overview */}
-        <section className="card mb-6 animate-fade-in-up" style={{ borderColor: '#003322' }}>
-          <h2 className="arcade-title text-sm mb-4 flex items-center gap-2">
-            <span className="badge badge-cyan px-3 py-1">MODEL</span>
-            SIMULATION MODEL
+        <section className="card-elevated mb-6 hover-lift animate-fade-in-up">
+          <h2 className="text-subheading font-bold text-primary mb-4 flex items-center gap-2">
+            <span className="badge-primary px-3 py-1">Model</span>
+            Simulation Model
           </h2>
-          <div className="space-y-4 text-gray-300 text-sm font-mono leading-relaxed">
+          <div className="space-y-4 text-secondary text-sm font-mono leading-relaxed">
             <p className="uppercase tracking-wider">
-              THE WHAT-IF MACHINE USES A <strong>BALL-LEVEL MONTE CARLO SIMULATION</strong> TO ESTIMATE HOW CHANGING ONE MOMENT
-              IN AN IPL CHASE AFFECTS THE FINAL OUTCOME. HERE'S HOW IT WORKS:
+              The What-If Machine uses a <strong>ball-level Monte Carlo simulation</strong> to estimate how changing one moment
+              in an IPL chase affects the final outcome. Here's how it works:
             </p>
 
-            <div className="space-y-3 pt-4" style={{ borderColor: '#003322' }}>
-              <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <span className="badge badge-amber px-2 py-1">1</span>
-                OUTCOME MODEL (ODDS-RATIO METHOD)
+            <div className="space-y-3 pt-4">
+              <h3 className="font-semibold text-primary text-sm uppercase tracking-wider flex items-center gap-2">
+                <span className="badge-warning px-2 py-1">1</span>
+                Outcome Model (Odds-Ratio Method)
               </h3>
-              <p className="text-gray-400">
-                FOR EACH DELIVERY, WE COMPUTE THE PROBABILITY OF EACH OUTCOME (DOT, 1, 2, 3, 4, 6, WICKET, WIDE, NO-BALL)
-                USING THE ODDS-RATIO FORMULA:
+              <p className="text-secondary">
+                For each delivery, we compute the probability of each outcome (dot, 1, 2, 3, 4, 6, wicket, wide, no-ball)
+                using the odds-ratio formula:
               </p>
-              <pre className="p-3 rounded border-3 text-[10px] overflow-x-auto font-mono animate-fade-in-up"
-                   style={{ background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)', borderColor: '#003322', color: '#00ffcc' }}>
+              <pre className="card p-3 overflow-x-auto font-mono text-sm animate-fade-in-up" style={{ background: 'var(--color-bg)' }}>
 {`P(OUTCOME) ∝ B(OUTCOME|BATTER,PHASE) × W(OUTCOME|BOWLER,PHASE) / L(OUTCOME|PHASE,WICKETS)`}
               </pre>
-              <p className="text-gray-400">
-                WHERE <strong>B</strong> IS THE BATTER'S RATE, <strong>W</strong> IS THE BOWLER'S RATE, AND <strong>L</strong> IS THE
-                LEAGUE RATE FOR THAT PHASE AND WICKETS-IN-HAND BUCKET. ALL RATES ARE <strong>SHRUNKEN TOWARD THE LEAGUE AVERAGE</strong>
-                USING <code>K = 60</code> BALLS: <code>RATE = (COUNT + K×LEAGUE) / (N + K)</code>.
+              <p className="text-secondary">
+                Where <strong>B</strong> is the batter's rate, <strong>W</strong> is the bowler's rate, and <strong>L</strong> is the
+                league rate for that phase and wickets-in-hand bucket. All rates are <strong>shrunken toward the league average</strong>
+                using <code>K = 60</code> balls: <code>RATE = (COUNT + K×LEAGUE) / (N + K)</code>.
               </p>
             </div>
 
-            <div className="space-y-3 pt-4" style={{ borderColor: '#003322' }}>
-              <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <span className="badge badge-amber px-2 py-1">2</span>
-                CHASE PRESSURE ADJUSTMENT
+            <div className="space-y-3 pt-4">
+              <h3 className="font-semibold text-primary text-sm uppercase tracking-wider flex items-center gap-2">
+                <span className="badge-warning px-2 py-1">2</span>
+                Chase Pressure Adjustment
               </h3>
-              <p className="text-gray-400">
-                BATTING OUTCOME RATES SHIFT WITH THE <strong>REQUIRED RUN RATE (RRR)</strong> RELATIVE TO THE CURRENT RUN RATE.
-                WE FIT BUCKETED MULTIPLIERS ON BOUNDARY/DOT/WICKET PROBABILITIES BY RRR BUCKET AND PHASE.
-                THIS IS VALIDATED VIA CALIBRATION — IF IT DOESN'T IMPROVE THE BRIER SCORE, IT'S DISABLED.
+              <p className="text-secondary">
+                Batting outcome rates shift with the <strong>required run rate (RRR)</strong> relative to the current run rate.
+                We fit bucketed multipliers on boundary/dot/wicket probabilities by RRR bucket and phase.
+                This is validated via calibration — if it doesn't improve the Brier score, it's disabled.
               </p>
             </div>
 
-            <div className="space-y-3 pt-4" style={{ borderColor: '#003322' }}>
-              <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <span className="badge badge-amber px-2 py-1">3</span>
-                MATCH MECHANICS
+            <div className="space-y-3 pt-4">
+              <h3 className="font-semibold text-primary text-sm uppercase tracking-wider flex items-center gap-2">
+                <span className="badge-warning px-2 py-1">3</span>
+                Match Mechanics
               </h3>
-              <ul className="list-disc list-inside space-y-1 pl-4 text-gray-400">
-                <li>LEGAL-BALL COUNTING: WIDES/NO-BALLS ADD RUNS, DON'T ADVANCE THE BALL COUNT</li>
-                <li>STRIKE ROTATION ON ODD RUNS AND END OF OVER</li>
-                <li>WICKET BRINGS IN NEXT BATTER; NON-STRIKER STAYS</li>
-                <li>BOWLER CAP: 4 OVERS MAX, NO CONSECUTIVE OVERS</li>
-                <li>CHASE ENDS IMMEDIATELY ON TARGET REACHED, ALL OUT, OR 20 OVERS</li>
-                <li>BOWLER SELECTION: USES REAL BOWLER IF LEGAL; OTHERWISE PICKS BY PHASE STRENGTH</li>
-                <li>BATTING ORDER: REAL ORDER; SWAPPED PLAYERS TAKE THE REPLACED PLAYER'S SLOT</li>
+              <ul className="list-disc list-inside space-y-1 pl-4 text-secondary">
+                <li>Legal-ball counting: Wides/no-balls add runs, don't advance the ball count</li>
+                <li>Strike rotation on odd runs and end of over</li>
+                <li>Wicket brings in next batter; non-striker stays</li>
+                <li>Bowler cap: 4 overs max, no consecutive overs</li>
+                <li>Chase ends immediately on target reached, all out, or 20 overs</li>
+                <li>Bowler selection: uses real bowler if legal; otherwise picks by phase strength</li>
+                <li>Batting order: real order; swapped players take the replaced player's slot</li>
               </ul>
             </div>
 
-            <div className="space-y-3 pt-4" style={{ borderColor: '#003322' }}>
-              <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <span className="badge badge-amber px-2 py-1">4</span>
-                COUNTERFACTUAL EDITS
+            <div className="space-y-3 pt-4">
+              <h3 className="font-semibold text-primary text-sm uppercase tracking-wider flex items-center gap-2">
+                <span className="badge-warning px-2 py-1">4</span>
+                Counterfactual Edits
               </h3>
-              <p className="text-gray-400">FOUR EDIT TYPES ARE SUPPORTED:</p>
-              <ul className="list-disc list-inside space-y-1 pl-4 text-gray-400">
-                <li><strong>CHANGE BALL:</strong> REPLACE A BALL'S OUTCOME</li>
-                <li><strong>REPRIEVE:</strong> TURN A WICKET INTO A DOT (BATTER SURVIVES)</li>
-                <li><strong>ADD WICKET:</strong> FORCE A DISMISSAL ON A BALL</li>
-                <li><strong>SWAP PLAYER:</strong> REPLACE A BATTER FROM A SPECIFIC BALL</li>
+              <p className="text-secondary">Four edit types are supported:</p>
+              <ul className="list-disc list-inside space-y-1 pl-4 text-secondary">
+                <li><strong>Change Ball:</strong> Replace a ball's outcome</li>
+                <li><strong>Reprieve:</strong> Turn a wicket into a dot (batter survives)</li>
+                <li><strong>Add Wicket:</strong> Force a dismissal on a ball</li>
+                <li><strong>Swap Player:</strong> Replace a batter from a specific ball</li>
               </ul>
-              <p className="text-gray-400 mt-2">
-                EDITS ARE APPLIED BY REPLAYING THE REAL DELIVERIES UP TO THE EDIT POINT AS A FIXED PREFIX,
-                APPLYING THE EDIT, THEN SIMULATING THE REMAINDER.
+              <p className="text-secondary mt-2">
+                Edits are applied by replaying the real deliveries up to the edit point as a fixed prefix,
+                applying the edit, then simulating the remainder.
               </p>
             </div>
 
-            <div className="space-y-3 pt-4" style={{ borderColor: '#003322' }}>
-              <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <span className="badge badge-amber px-2 py-1">5</span>
-                MONTE CARLO SIMULATION
+            <div className="space-y-3 pt-4">
+              <h3 className="font-semibold text-primary text-sm uppercase tracking-wider flex items-center gap-2">
+                <span className="badge-warning px-2 py-1">5</span>
+                Monte Carlo Simulation
               </h3>
-              <ul className="list-disc list-inside space-y-1 pl-4 text-gray-400">
-                <li>DEFAULT <strong>N = 5,000</strong> SIMULATIONS PER SCENARIO</li>
-                <li>RUNS IN A <strong>WEB WORKER</strong> TO KEEP UI RESPONSIVE</li>
-                <li><strong>COMMON RANDOM NUMBERS</strong> (SAME SEED) FOR BASELINE AND COUNTERFACTUAL TO REDUCE NOISE</li>
-                <li>REPORTS: WIN %, RUN/WICKET/BALL DISTRIBUTIONS, EXPECTED SCORE, ~40 TRAJECTORIES</li>
+              <ul className="list-disc list-inside space-y-1 pl-4 text-secondary">
+                <li>Default <strong>N = 5,000</strong> simulations per scenario</li>
+                <li>Runs in a <strong>Web Worker</strong> to keep UI responsive</li>
+                <li><strong>Common Random Numbers</strong> (same seed) for baseline and counterfactual to reduce noise</li>
+                <li>Reports: Win %, run/wicket/ball distributions, expected score, ~40 trajectories</li>
               </ul>
             </div>
           </div>
         </section>
 
         {/* Calibration */}
-        <section className="card mb-6 animate-fade-in-up" style={{ borderColor: '#003322' }}>
-          <h2 className="arcade-title text-sm mb-4 flex items-center gap-2">
-            <span className="badge badge-cyan px-3 py-1">CALIBRATION</span>
-            MODEL CALIBRATION
+        <section className="card-elevated mb-6 hover-lift animate-fade-in-up">
+          <h2 className="text-subheading font-bold text-primary mb-4 flex items-center gap-2">
+            <span className="badge-primary px-3 py-1">Calibration</span>
+            Model Calibration
           </h2>
-          <p className="text-gray-300 text-sm font-mono mb-4 leading-relaxed uppercase tracking-wider">
-            WE EVALUATE THE MODEL ON HELD-OUT MATCHES USING ONLY DATA AVAILABLE <strong>BEFORE EACH MATCH'S DATE</strong>
-            (NO HINDSIGHT). AT SEVERAL POINTS IN THE CHASE (30, 60, 90, 108 LEGAL BALLS), WE PREDICT WIN PROBABILITY
-            AND COMPARE WITH ACTUAL RESULTS.
+          <p className="text-secondary text-sm font-mono mb-4 leading-relaxed uppercase tracking-wider">
+            We evaluate the model on held-out matches using only data available <strong>before each match's date</strong>
+            (no hindsight). At several points in the chase (30, 60, 90, 108 legal balls), we predict win probability
+            and compare with actual results.
           </p>
 
           {calibration ? (
             <div className="space-y-6">
               {/* Reliability Diagram */}
               <div className="animate-fade-in-up">
-                <h3 className="font-bold text-white text-sm mb-3 uppercase tracking-wider">RELIABILITY DIAGRAM</h3>
-                <p className="text-sm text-gray-400 mb-3 font-mono uppercase tracking-wider">
-                  POINTS SHOW PREDICTED VS ACTUAL WIN FREQUENCY IN 10 BINS.
-                  PERFECT CALIBRATION = DIAGONAL LINE. ERROR BARS SHOW ±5% UNCERTAINTY.
+                <h3 className="font-semibold text-primary text-sm mb-3 uppercase tracking-wider">Reliability Diagram</h3>
+                <p className="text-sm text-secondary mb-3 font-mono uppercase tracking-wider">
+                  Points show predicted vs actual win frequency in 10 bins.
+                  Perfect calibration = diagonal line. Error bars show ±5% uncertainty.
                 </p>
                 <div className="flex justify-center">
-                  <canvas ref={canvasRef} width={400} height={300} className="border-3 hover-lift"
-                        style={{ borderColor: '#003322', background: '#0a0a0f' }}
+                  <canvas ref={canvasRef} width={400} height={300} className="card hover-lift chart-container"
+                        style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg)' }}
                         role="img" aria-labelledby="reliability-chart-title reliability-chart-desc" />
                   <div id="reliability-chart-title" className="sr-only">Reliability Diagram</div>
                   <div id="reliability-chart-desc" className="sr-only">
@@ -284,80 +275,102 @@ export function HowItWorks({ onBack }: { onBack: () => void }) {
               </div>
 
               {/* Metrics */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="card p-4 animate-fade-in-up hover-lift" style={{ borderColor: '#003322', background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)' }}>
-                  <p className="text-[10px] text-gray-400 mb-1 font-bold uppercase tracking-wider">BRIER SCORE</p>
-                  <p className="arcade-title text-xl text-neon-cyan">{calibration.brierScore?.toFixed(4) || '—'}</p>
-                  <p className="text-[9px] text-gray-500 mt-1 uppercase tracking-wider">LOWER IS BETTER (0 = PERFECT)</p>
-                </div>
-                <div className="card p-4 animate-fade-in-up hover-lift" style={{ borderColor: '#003322', background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)' }}>
-                  <p className="text-[10px] text-gray-400 mb-1 font-bold uppercase tracking-wider">TOTAL SAMPLES</p>
-                  <p className="arcade-title text-xl text-neon-green">{calibration.totalSamples?.toLocaleString() || '—'}</p>
-                  <p className="text-[9px] text-gray-500 mt-1 uppercase tracking-wider">ACROSS ALL EVALUATION POINTS</p>
-                </div>
-                <div className="card p-4 animate-fade-in-up hover-lift" style={{ borderColor: '#003322', background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)' }}>
-                  <p className="text-[10px] text-gray-400 mb-1 font-bold uppercase tracking-wider">CONFIG</p>
-                  <p className="text-sm font-mono text-neon-yellow">
-                    K={calibration.config?.shrinkageK || 60}{' '}
-                    {calibration.config?.pressureAdjustment ? '| PRESSURE: ON' : '| PRESSURE: OFF'}
-                  </p>
-                </div>
+              <div className="stats-grid">
+                <StatCard
+                  label="Brier Score"
+                  baseline="—"
+                  counterfactual={calibration.brierScore?.toFixed(4) || '—'}
+                  unit=""
+                >
+                  <div className="text-caption text-muted mt-1">Lower is better (0 = perfect)</div>
+                </StatCard>
+                <StatCard
+                  label="Total Samples"
+                  baseline="—"
+                  counterfactual={calibration.totalSamples?.toLocaleString() || '—'}
+                  unit=""
+                >
+                  <div className="text-caption text-muted mt-1">Across all evaluation points</div>
+                </StatCard>
+                <StatCard
+                  label="Config"
+                  baseline="—"
+                  counterfactual={`K=${calibration.config?.shrinkageK || 60} | ${calibration.config?.pressureAdjustment ? 'Pressure: ON' : 'Pressure: OFF'}`}
+                  unit=""
+                />
               </div>
             </div>
           ) : (
-            <p className="text-gray-500 text-sm font-mono uppercase tracking-wider animate-pixel-pulse">LOADING CALIBRATION DATA...</p>
+            <p className="text-muted text-sm font-mono uppercase tracking-wider animate-fade-in-up">Loading calibration data...</p>
           )}
         </section>
 
         {/* No-Hindsight Rule */}
-        <section className="card mb-6 animate-fade-in-up" style={{ borderColor: '#003322' }}>
-          <h2 className="arcade-title text-sm mb-4 flex items-center gap-2">
-            <span className="badge badge-cyan px-3 py-1">RULE</span>
-            NO-HINDSIGHT RULE
+        <section className="card-elevated mb-6 hover-lift animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-info)' }}>
+          <h2 className="text-subheading font-bold text-primary mb-4 flex items-center gap-2">
+            <span className="badge-info px-3 py-1">Rule</span>
+            No-Hindsight Rule
           </h2>
-          <p className="text-gray-300 text-sm font-mono leading-relaxed uppercase tracking-wider">
-            WHEN REPLAYING A MATCH, THE MODEL <strong>ONLY USES SEASONS STRICTLY BEFORE THAT MATCH'S SEASON</strong>
-            FOR PLAYER RATES. IF A PLAYER HAS NO PRIOR DATA, THEY FALL BACK TO LEAGUE RATES WITH A
-            <span className="badge badge-amber px-2 py-1">LIMITED DATA</span> BADGE.
-            THIS ENSURES THE SIMULATION REFLECTS WHAT WAS <em>KNOWABLE AT THE TIME</em>, NOT WHAT WE KNOW NOW.
+          <p className="text-secondary text-sm font-mono leading-relaxed uppercase tracking-wider">
+            When replaying a match, the model <strong>only uses seasons strictly before that match's season</strong>
+            for player rates. If a player has no prior data, they fall back to league rates with a
+            <span className="badge-warning px-2 py-1">Limited Data</span> badge.
+            This ensures the simulation reflects what was <em>knowable at the time</em>, not what we know now.
           </p>
         </section>
 
         {/* Limitations */}
-        <section className="card mb-6 animate-fade-in-up" style={{ borderColor: '#cc0044', background: 'linear-gradient(135deg, #2d0000 0%, #3d0000 100%)' }}>
-          <h2 className="arcade-title text-sm mb-4 flex items-center gap-2">
-            <svg className="w-5 h-5 text-neon-magenta" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <section className="alert-warning mb-6 animate-fade-in-up">
+          <h2 className="text-subheading font-bold text-warning mb-4 flex items-center gap-2">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            <span className="badge badge-red px-3 py-1">WARNING</span>
-            LIMITATIONS
+            <span className="badge-warning px-3 py-1">Limitations</span>
           </h2>
-          <ul className="list-disc list-inside space-y-2 text-red-300 text-sm font-mono uppercase tracking-wider">
-            <li><strong>NO DROPPED-CATCH DATA:</strong> CRICSHEET DOESN'T RECORD MISSED CHANCES. "THE CATCH THAT WAS DROPPED" CAN ONLY BE MODELLED BY EDITING THAT BALL'S OUTCOME.</li>
-            <li><strong>NO FIELDING/CAPTAINCY MODEL:</strong> TACTICS, FIELD PLACEMENTS, BOWLER CHANGES, AND PITCH READING ARE NOT SIMULATED.</li>
-            <li><strong>SMALL SAMPLES REGRESS TO AVERAGE:</strong> PLAYERS WITH &LT;60 BALLS IN A PHASE ARE HEAVILY SHRUNKEN TOWARD LEAGUE RATES.</li>
-            <li><strong>SIMULATION IS A LIKELIHOOD, NOT A PROPHECY:</strong> THE RESULT SHOWS WHAT <em>WOULD LIKELY</em> HAPPEN ACROSS THOUSANDS OF RUNS, NOT WHAT <em>WOULD HAVE</em> HAPPENED.</li>
-            <li><strong>NO DEW/PITCH/WEATHER EFFECTS:</strong> THESE CONTEXTUAL FACTORS ARE NOT IN THE DATA.</li>
+          <ul className="list-disc list-inside space-y-2 text-secondary text-sm font-mono">
+            <li><strong>No dropped-catch data:</strong> Cricsheet doesn't record missed chances. "The catch that was dropped" can only be modelled by editing that ball's outcome.</li>
+            <li><strong>No fielding/captaincy model:</strong> Tactics, field placements, bowler changes, and pitch reading are not simulated.</li>
+            <li><strong>Small samples regress to average:</strong> Players with &lt;60 balls in a phase are heavily shrunken toward league rates.</li>
+            <li><strong>Simulation is a likelihood, not a prophecy:</strong> The result shows what <em>would likely</em> happen across thousands of runs, not what <em>would have</em> happened.</li>
+            <li><strong>No dew/pitch/weather effects:</strong> These contextual factors are not in the data.</li>
           </ul>
         </section>
 
         {/* Data Credit */}
-        <section className="card animate-fade-in-up" style={{ borderColor: '#003322' }}>
-          <h2 className="arcade-title text-sm mb-4 flex items-center gap-2">
-            <span className="badge badge-cyan px-3 py-1">DATA</span>
-            DATA SOURCE
+        <section className="card-elevated hover-lift animate-fade-in-up">
+          <h2 className="text-subheading font-bold text-primary mb-4 flex items-center gap-2">
+            <span className="badge-primary px-3 py-1">Data</span>
+            Data Source
           </h2>
-          <p className="text-gray-300 text-sm font-mono leading-relaxed uppercase tracking-wider">
-            BALL-BY-BALL DATA SOURCED FROM
-            <a href="https://cricsheet.org/" target="_blank" rel="noopener noreferrer" className="text-neon-cyan hover:text-neon-yellow font-bold underline">
-              CRICSHEET
-            </a> UNDER THEIR OPEN DATA LICENCE. WE USE THE IPL JSON ARCHIVES.
+          <p className="text-secondary text-sm font-mono leading-relaxed">
+            Ball-by-ball data sourced from
+            <a href="https://cricsheet.org/" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 font-semibold underline">
+              Cricsheet
+            </a> under their open data licence. We use the IPL JSON archives.
           </p>
-          <p className="text-gray-300 text-sm font-mono mt-2 leading-relaxed uppercase tracking-wider">
-            <strong>DISCLAIMER:</strong> SIMULATIONS USE HISTORICAL DATA AND ARE ESTIMATES, NOT PREDICTIONS.
+          <p className="text-secondary text-sm font-mono mt-2 leading-relaxed">
+            <strong>Disclaimer:</strong> Simulations use historical data and are estimates, not predictions.
           </p>
         </section>
       </main>
     </div>
   );
+}
+
+interface StatCardProps {
+  label: string
+  baseline: string
+  counterfactual: string
+  unit: string
+  children?: React.ReactNode
+}
+
+function StatCard({ label, counterfactual, unit, children }: StatCardProps) {
+  return (
+    <div className="stat-card p-4 hover-lift">
+      <p className="stat-label">{label}</p>
+      <p className="stat-value font-mono">{counterfactual} <span className="text-sm font-normal text-muted">{unit}</span></p>
+      {children}
+    </div>
+  )
 }

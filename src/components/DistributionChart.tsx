@@ -42,32 +42,32 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
   const counterfactualMeanWickets = counterfactual.wicketsDist.reduce((sum, count, w) => sum + count * w, 0) / counterfactual.wicketsDist.reduce((a, b) => a + b, 0)
 
   return (
-    <div className="card p-4 space-y-8 hover-lift animate-fade-in-up" style={{ borderColor: '#003322' }}>
-      <h3 className="arcade-title text-sm text-neon-cyan">OUTCOME DISTRIBUTIONS</h3>
+    <div className="card-elevated p-4 space-y-8 hover-lift animate-fade-in-up">
+      <h3 className="text-subheading font-bold text-primary">Outcome Distributions</h3>
 
       {/* Runs Distribution */}
       <div>
-        <h4 className="font-bold text-white mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
-          <span className="w-3 h-3 rounded" style={{ background: 'linear-gradient(90deg, #00ffcc, #00ccff)' }} />
-          RUNS SCORED DISTRIBUTION
+        <h4 className="font-semibold text-primary mb-3 flex items-center gap-2 text-sm">
+          <span className="w-3 h-3 rounded" style={{ background: 'var(--gradient-primary)' }} />
+          Runs Scored Distribution
         </h4>
-        <div className="relative" style={{ width: '100%', height: `${height}px` }}>
-          <svg width={width} height={height} className="w-full h-full" role="img" aria-labelledby="runs-chart-title runs-chart-desc" style={{ imageRendering: 'pixelated' }}>
+        <div className="chart-container" style={{ width: '100%', height: `${height}px` }}>
+          <svg width={width} height={height} className="w-full h-full" role="img" aria-labelledby="runs-chart-title runs-chart-desc">
             <title id="runs-chart-title">Runs Scored Distribution</title>
             <desc id="runs-chart-desc">Histogram comparing baseline and counterfactual runs scored distributions. Baseline average: {baselineMeanRuns.toFixed(1)} runs. Counterfactual average: {counterfactualMeanRuns.toFixed(1)} runs. Vertical dashed lines show the mean for each distribution.</desc>
             <defs>
               <linearGradient id="baselineRunsGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#00ffcc" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#00ffcc" stopOpacity="0.4" />
+                <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.4" />
               </linearGradient>
               <linearGradient id="counterRunsGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#00ccff" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#00ccff" stopOpacity="0.4" />
+                <stop offset="0%" stopColor="var(--color-info)" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="var(--color-info)" stopOpacity="0.4" />
               </linearGradient>
             </defs>
 
             {/* Grid */}
-            <g stroke="#003322" strokeWidth="0.5" aria-hidden="true">
+            <g stroke="var(--color-border)" strokeWidth="0.5" aria-hidden="true">
               {[0.25, 0.5, 0.75].map(p => (
                 <line
                   key={p}
@@ -95,7 +95,7 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
                     width={barWidth}
                     height={h}
                     fill="url(#baselineRunsGrad)"
-                    stroke="#00ffcc"
+                    stroke="var(--color-primary)"
                     strokeWidth="0.5"
                     rx={1}
                   />
@@ -119,7 +119,7 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
                     width={barWidth}
                     height={h}
                     fill="url(#counterRunsGrad)"
-                    stroke="#00ccff"
+                    stroke="var(--color-info)"
                     strokeWidth="0.5"
                     rx={1}
                   />
@@ -133,7 +133,7 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
               x2={runsX(baselineMeanRuns)}
               y1={margin.top}
               y2={height - margin.bottom}
-              stroke="#00ffcc"
+              stroke="var(--color-primary)"
               strokeWidth="2"
               strokeDasharray="4,4"
             />
@@ -142,7 +142,7 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
               x2={runsX(counterfactualMeanRuns)}
               y1={margin.top}
               y2={height - margin.bottom}
-              stroke="#00ccff"
+              stroke="var(--color-info)"
               strokeWidth="2"
               strokeDasharray="4,4"
             />
@@ -153,9 +153,9 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
               y={margin.top - 5}
               textAnchor="middle"
               fontSize="9"
-              fill="#00ffcc"
+              fill="var(--color-primary)"
               fontWeight="bold"
-              fontFamily="VT323, monospace"
+              fontFamily="var(--font-mono)"
             >
               μ={baselineMeanRuns.toFixed(0)}
             </text>
@@ -164,56 +164,56 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
               y={margin.top - 5}
               textAnchor="middle"
               fontSize="9"
-              fill="#00ccff"
+              fill="var(--color-info)"
               fontWeight="bold"
-              fontFamily="VT323, monospace"
+              fontFamily="var(--font-mono)"
             >
               μ={counterfactualMeanRuns.toFixed(0)}
             </text>
           </svg>
 
-          <div className="flex justify-between px-2 text-[9px] text-gray-500 font-mono mt-2">
+          <div className="flex justify-between px-2 text-caption text-muted font-mono mt-2">
             <span>0</span>
             <span>{Math.round(maxRuns / 2)}</span>
             <span>{maxRuns}</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-6 mt-3 text-xs font-mono uppercase tracking-wider">
+        <div className="flex items-center justify-center gap-6 mt-3 text-caption font-mono">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-4 rounded" style={{ background: 'linear-gradient(90deg, #00ffcc, #00ccff)' }} />
-            <span className="text-gray-400">BASELINE (AVG: {baselineMeanRuns.toFixed(1)})</span>
+            <div className="w-8 h-4 rounded" style={{ background: 'var(--gradient-primary)' }} />
+            <span className="text-muted">Baseline (Avg: {baselineMeanRuns.toFixed(1)})</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-4 rounded" style={{ background: 'linear-gradient(90deg, #00ccff, #00ffff)' }} />
-            <span className="text-gray-400">COUNTERFACTUAL (AVG: {counterfactualMeanRuns.toFixed(1)})</span>
+            <div className="w-8 h-4 rounded" style={{ background: 'var(--gradient-info)' }} />
+            <span className="text-muted">Counterfactual (Avg: {counterfactualMeanRuns.toFixed(1)})</span>
           </div>
         </div>
       </div>
 
       {/* Wickets Distribution */}
       <div>
-        <h4 className="font-bold text-white mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
-          <span className="w-3 h-3 rounded" style={{ background: 'linear-gradient(90deg, #ff0066, #ff3388)' }} />
-          WICKETS LOST DISTRIBUTION
+        <h4 className="font-semibold text-primary mb-3 flex items-center gap-2 text-sm">
+          <span className="w-3 h-3 rounded" style={{ background: 'var(--gradient-error)' }} />
+          Wickets Lost Distribution
         </h4>
-        <div className="relative" style={{ width: '100%', height: `${height}px` }}>
-          <svg width={width} height={height} className="w-full h-full" role="img" aria-labelledby="wickets-chart-title wickets-chart-desc" style={{ imageRendering: 'pixelated' }}>
+        <div className="chart-container" style={{ width: '100%', height: `${height}px` }}>
+          <svg width={width} height={height} className="w-full h-full" role="img" aria-labelledby="wickets-chart-title wickets-chart-desc">
             <title id="wickets-chart-title">Wickets Lost Distribution</title>
             <desc id="wickets-chart-desc">Histogram comparing baseline and counterfactual wickets lost distributions. Baseline average: {baselineMeanWickets.toFixed(1)} wickets. Counterfactual average: {counterfactualMeanWickets.toFixed(1)} wickets. Vertical dashed lines show the mean for each distribution.</desc>
             <defs>
               <linearGradient id="baselineWktsGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#00ffcc" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#00ffcc" stopOpacity="0.4" />
+                <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.4" />
               </linearGradient>
               <linearGradient id="counterWktsGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#00ccff" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#00ccff" stopOpacity="0.4" />
+                <stop offset="0%" stopColor="var(--color-info)" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="var(--color-info)" stopOpacity="0.4" />
               </linearGradient>
             </defs>
 
             {/* Grid */}
-            <g stroke="#003322" strokeWidth="0.5" aria-hidden="true">
+            <g stroke="var(--color-border)" strokeWidth="0.5" aria-hidden="true">
               {[0.25, 0.5, 0.75].map(p => (
                 <line
                   key={p}
@@ -241,7 +241,7 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
                     width={barWidth}
                     height={h}
                     fill="url(#baselineWktsGrad)"
-                    stroke="#00ffcc"
+                    stroke="var(--color-primary)"
                     strokeWidth="0.5"
                     rx={1}
                   />
@@ -265,7 +265,7 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
                     width={barWidth}
                     height={h}
                     fill="url(#counterWktsGrad)"
-                    stroke="#00ccff"
+                    stroke="var(--color-info)"
                     strokeWidth="0.5"
                     rx={1}
                   />
@@ -279,7 +279,7 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
               x2={wicketsX(baselineMeanWickets)}
               y1={margin.top}
               y2={height - margin.bottom}
-              stroke="#00ffcc"
+              stroke="var(--color-primary)"
               strokeWidth="2"
               strokeDasharray="4,4"
             />
@@ -288,54 +288,54 @@ export function DistributionChart({ baseline, counterfactual }: DistributionChar
               x2={wicketsX(counterfactualMeanWickets)}
               y1={margin.top}
               y2={height - margin.bottom}
-              stroke="#00ccff"
+              stroke="var(--color-info)"
               strokeWidth="2"
               strokeDasharray="4,4"
             />
           </svg>
 
-          <div className="flex justify-between px-2 text-[9px] text-gray-500 font-mono mt-2">
+          <div className="flex justify-between px-2 text-caption text-muted font-mono mt-2">
             {[0, 2, 4, 6, 8, 10].map(w => <span key={w}>{w}</span>)}
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-6 mt-3 text-xs font-mono uppercase tracking-wider">
+        <div className="flex items-center justify-center gap-6 mt-3 text-caption font-mono">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-4 rounded" style={{ background: 'linear-gradient(90deg, #00ffcc, #00ccff)' }} />
-            <span className="text-gray-400">BASELINE (AVG: {baselineMeanWickets.toFixed(1)} WKTS)</span>
+            <div className="w-8 h-4 rounded" style={{ background: 'var(--gradient-primary)' }} />
+            <span className="text-muted">Baseline (Avg: {baselineMeanWickets.toFixed(1)} wkts)</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-4 rounded" style={{ background: 'linear-gradient(90deg, #00ccff, #00ffff)' }} />
-            <span className="text-gray-400">COUNTERFACTUAL (AVG: {counterfactualMeanWickets.toFixed(1)} WKTS)</span>
+            <div className="w-8 h-4 rounded" style={{ background: 'var(--gradient-info)' }} />
+            <span className="text-muted">Counterfactual (Avg: {counterfactualMeanWickets.toFixed(1)} wkts)</span>
           </div>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 animate-fade-in-up" style={{ borderColor: '#003322' }}>
+      <div className="stats-grid pt-4 animate-fade-in-up">
         <StatCard
-          label="AVG RUNS"
+          label="Avg Runs"
           baseline={baselineMeanRuns.toFixed(1)}
           counterfactual={counterfactualMeanRuns.toFixed(1)}
-          unit="RUNS"
+          unit="runs"
         />
         <StatCard
-          label="AVG WICKETS"
+          label="Avg Wickets"
           baseline={baselineMeanWickets.toFixed(1)}
           counterfactual={counterfactualMeanWickets.toFixed(1)}
-          unit="WKTS"
+          unit="wkts"
         />
         <StatCard
-          label="WIN %"
+          label="Win %"
           baseline={(baseline.winProb * 100).toFixed(1)}
           counterfactual={(counterfactual.winProb * 100).toFixed(1)}
           unit="%"
         />
         <StatCard
-          label="BALLS USED"
+          label="Balls Used"
           baseline={(baseline.ballsDist.reduce((sum, count, b) => sum + count * b, 0) / baseline.ballsDist.reduce((a, b) => a + b, 0)).toFixed(0)}
           counterfactual={(counterfactual.ballsDist.reduce((sum, count, b) => sum + count * b, 0) / counterfactual.ballsDist.reduce((a, b) => a + b, 0)).toFixed(0)}
-          unit="BALLS"
+          unit="balls"
         />
       </div>
     </div>
@@ -354,22 +354,18 @@ function StatCard({ label, baseline, counterfactual, unit }: StatCardProps) {
   const isPositive = diff > 0
 
   return (
-    <div className="p-4 rounded border-3 hover-lift"
-         style={{
-           background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-           borderColor: '#003322'
-         }}>
-      <div className="text-[9px] text-gray-500 mb-1 font-mono uppercase tracking-wider">{label}</div>
+    <div className="stat-card p-4 hover-lift">
+      <div className="stat-label">{label}</div>
       <div className="flex items-baseline justify-between">
-        <div className="font-bold text-white font-mono">
-          {counterfactual} <span className="text-sm font-normal text-gray-500">{unit}</span>
+        <div className="stat-value font-mono">
+          {counterfactual} <span className="text-sm font-normal text-muted">{unit}</span>
         </div>
-        <div className={`text-xs font-bold font-mono ${isPositive ? 'text-neon-green' : diff < 0 ? 'text-neon-magenta' : 'text-gray-500'}`}>
+        <div className={`text-caption font-bold font-mono ${isPositive ? 'text-success' : diff < 0 ? 'text-error' : 'text-muted'}`}>
           {diff > 0 ? '+' : ''}{diff.toFixed(1)}{unit}
         </div>
       </div>
-      <div className="text-[8px] text-gray-500 mt-1 font-mono uppercase tracking-wider">
-        WAS {baseline} {unit}
+      <div className="text-caption text-muted mt-1 font-mono">
+        Was {baseline} {unit}
       </div>
     </div>
   )

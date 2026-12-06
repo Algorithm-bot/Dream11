@@ -91,14 +91,17 @@ export function RunAnimation({
     const xScale = (ball: number) => margin.left + (ball / 120) * innerWidth;
     const yScale = (runs: number) => margin.top + innerHeight - Math.min(runs / target, 1) * innerHeight;
 
-    // RETRO BACKGROUND
-    // Dark base
-    ctx.fillStyle = '#0a0a0f';
+    // LIVA AI BACKGROUND
+    // Light base
+    ctx.fillStyle = 'var(--color-bg)';
+    // Use a light gray since CSS variables won't work in canvas
+    ctx.fillStyle = '#fafafa';
     ctx.fillRect(0, 0, width, height);
 
-    // Grid with retro colors
-    ctx.strokeStyle = '#003322';
-    ctx.lineWidth = 1;
+    // Grid with Liva colors
+    ctx.strokeStyle = 'var(--color-border)';
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 0.5;
 
     // Horizontal grid lines
     for (let i = 1; i <= 4; i++) {
@@ -118,9 +121,10 @@ export function RunAnimation({
       ctx.stroke();
     }
 
-    // Target line - NEON RED
+    // Target line - WARNING/AMBER
     const targetY = yScale(target);
-    ctx.strokeStyle = '#ff0066';
+    ctx.strokeStyle = 'var(--color-warning)';
+    ctx.strokeStyle = '#d97706';
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 4]);
     ctx.beginPath();
@@ -130,10 +134,10 @@ export function RunAnimation({
     ctx.setLineDash([]);
 
     // Target label
-    ctx.fillStyle = '#ff0066';
-    ctx.font = 'bold 11px "VT323", monospace';
+    ctx.fillStyle = '#d97706';
+    ctx.font = 'bold 11px "Geist Mono", "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`TARGET: ${target}`, margin.left + 4, targetY - 4);
+    ctx.fillText(`Target: ${target}`, margin.left + 4, targetY - 4);
 
     // Draw trajectories during fanOut phase
     if (showTrajectories && trajectories.length > 0) {
@@ -149,9 +153,8 @@ export function RunAnimation({
           ? 0.3 * (1 - currentFrame / 60)
           : 0.15;
 
-        ctx.strokeStyle = phase === 'baseline'
-          ? `rgba(0,255,204,${alpha})`
-          : `rgba(0,204,255,${alpha})`;
+        const primaryColor = phase === 'baseline' ? [79, 70, 229] : [14, 165, 233]; // indigo / info
+        ctx.strokeStyle = `rgba(${primaryColor.join(',')},${alpha})`;
         ctx.lineWidth = 1.5;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -182,7 +185,8 @@ export function RunAnimation({
         meanTraj.push(values.reduce((a, b) => a + b, 0) / values.length);
       }
 
-      ctx.strokeStyle = phase === 'baseline' ? '#00ffcc' : '#00ccff';
+      const primaryColor = phase === 'baseline' ? [79, 70, 229] : [14, 165, 233];
+      ctx.strokeStyle = `rgb(${primaryColor.join(',')})`;
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -198,8 +202,9 @@ export function RunAnimation({
     }
 
     // Axes
-    ctx.strokeStyle = '#333333';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'var(--color-border-strong)';
+    ctx.strokeStyle = '#d1d5db';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(margin.left, margin.top);
     ctx.lineTo(margin.left, height - margin.bottom);
@@ -207,11 +212,12 @@ export function RunAnimation({
     ctx.stroke();
 
     // X-axis labels
-    ctx.fillStyle = '#555555';
-    ctx.font = 'bold 11px "VT323", monospace';
+    ctx.fillStyle = 'var(--color-muted)';
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '11px "Geist Mono", "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     [0, 30, 60, 90, 120].forEach(b => {
-      ctx.fillText(b === 0 ? 'START' : b === 120 ? 'END' : `${b/6} OV`, xScale(b), height - margin.bottom + 18);
+      ctx.fillText(b === 0 ? 'Start' : b === 120 ? 'End' : `${b/6} Ov`, xScale(b), height - margin.bottom + 18);
     });
 
     // Y-axis labels
@@ -221,22 +227,25 @@ export function RunAnimation({
     });
 
     // Phase indicator
-    ctx.fillStyle = '#00ffcc';
-    ctx.font = 'bold 14px "Press Start 2P", cursive';
+    ctx.fillStyle = 'var(--color-primary)';
+    ctx.fillStyle = '#4f46e5';
+    ctx.font = 'bold 14px "Inter", system-ui, sans-serif';
     ctx.textAlign = 'left';
-    const phaseText = phase === 'baseline' ? 'BASELINE SIMULATION' :
-                     phase === 'counterfactual' ? 'COUNTERFACTUAL SIMULATION' : 'COMPLETE';
+    const phaseText = phase === 'baseline' ? 'Baseline Simulation' :
+                     phase === 'counterfactual' ? 'Counterfactual Simulation' : 'Complete';
     ctx.fillText(phaseText, margin.left, margin.top - 8);
 
     // Win probability display
     if (baselineWinProb !== undefined && phase === 'counterfactual') {
-      ctx.font = '11px "VT323", monospace';
-      ctx.fillStyle = '#00ffcc';
-      ctx.fillText(`BASELINE: ${(baselineWinProb * 100).toFixed(1)}%`, margin.left, margin.top - 24);
+      ctx.font = '11px "Geist Mono", "JetBrains Mono", monospace';
+      ctx.fillStyle = 'var(--color-primary)';
+      ctx.fillStyle = '#4f46e5';
+      ctx.fillText(`Baseline: ${(baselineWinProb * 100).toFixed(1)}%`, margin.left, margin.top - 24);
 
       if (counterfactualWinProb !== undefined) {
-        ctx.fillStyle = '#00ccff';
-        ctx.fillText(`COUNTERFACTUAL: ${(counterfactualWinProb * 100).toFixed(1)}%`, margin.left, margin.top - 8);
+        ctx.fillStyle = 'var(--color-info)';
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillText(`Counterfactual: ${(counterfactualWinProb * 100).toFixed(1)}%`, margin.left, margin.top - 8);
       }
     }
   }, [trajectories, target, phase, currentFrame, animationPhase, showTrajectories, baselineWinProb, counterfactualWinProb, width, height]);
@@ -251,27 +260,23 @@ export function RunAnimation({
   }, []);
 
   return (
-    <div className="card p-4 animate-fade-in-up hover-lift" style={{ borderColor: '#003322' }}>
+    <div className="card-elevated p-4 hover-lift animate-fade-in-up chart-container">
       <div className="mb-4">
         <div className="flex items-center justify-between text-sm mb-3">
-          <span className="font-bold text-white uppercase tracking-wider font-mono">
-            {phase === 'baseline' && 'RUNNING BASELINE SIMULATION...'}
-            {phase === 'counterfactual' && 'RUNNING COUNTERFACTUAL SIMULATION...'}
-            {phase === 'done' && 'SIMULATION COMPLETE!'}
+          <span className="font-semibold text-primary uppercase tracking-wider font-mono">
+            {phase === 'baseline' && 'Running baseline simulation...'}
+            {phase === 'counterfactual' && 'Running counterfactual simulation...'}
+            {phase === 'done' && 'Simulation complete!'}
           </span>
-          <span className="font-mono text-neon-cyan" aria-live="polite">
+          <span className="font-mono text-primary" aria-live="polite">
             {phase === 'done' ? '100%' : `${Math.round((currentFrame / 60) * 100)}%`}
           </span>
         </div>
-        <div className="h-3 rounded border-2 overflow-hidden" role="progressbar" aria-valuenow={phase === 'done' ? 100 : Math.round((currentFrame / 60) * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Simulation progress"
-             style={{ background: '#0a0a0f', borderColor: '#003322' }}>
+        <div className="sim-progress-bar" role="progressbar" aria-valuenow={phase === 'done' ? 100 : Math.round((currentFrame / 60) * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Simulation progress">
           <div
-            className="h-full transition-all duration-300"
+            className="sim-progress-fill"
             style={{
               width: phase === 'done' ? '100%' : `${(currentFrame / 60) * 100}%`,
-              background: 'linear-gradient(90deg, #00ffcc, #00ccff, #ff0066)',
-              backgroundSize: '200% 100%',
-              animation: 'neon-gradient 2s linear infinite'
             }}
           ></div>
         </div>
@@ -281,7 +286,7 @@ export function RunAnimation({
         <canvas
           ref={canvasRef}
           className="w-full h-full"
-          style={{ width: '100%', height: '250px', imageRendering: 'pixelated' }}
+          style={{ width: '100%', height: '250px' }}
           role="img"
           aria-label={`Simulation trajectories showing runs vs balls. ${phase === 'baseline' ? 'Running baseline simulation' : phase === 'counterfactual' ? 'Running counterfactual simulation' : 'Simulation complete'}. ${trajectories.length > 0 ? `${trajectories.length} simulation paths shown.` : ''}`}
         />
@@ -292,30 +297,26 @@ export function RunAnimation({
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-6 mt-4 text-xs font-mono uppercase tracking-wider">
+      <div className="flex items-center justify-center gap-6 mt-4 text-xs font-mono text-caption text-muted">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-4 rounded" style={{ background: 'linear-gradient(90deg, #00ffcc, #00ccff)' }} />
-          <span className="text-gray-400">BASELINE</span>
+          <div className="w-8 h-4 rounded" style={{ background: 'var(--gradient-primary)' }} />
+          <span>Baseline</span>
         </div>
         {phase === 'counterfactual' && (
           <div className="flex items-center gap-2">
-            <div className="w-8 h-4 rounded" style={{ background: 'linear-gradient(90deg, #00ccff, #00ffff)' }} />
-            <span className="text-gray-400">COUNTERFACTUAL</span>
+            <div className="w-8 h-4 rounded" style={{ background: 'var(--gradient-info)' }} />
+            <span>Counterfactual</span>
           </div>
         )}
         <div className="flex items-center gap-2">
-          <div className="w-8 h-0 border-t-2 border-dashed" style={{ borderColor: '#ff0066' }} />
-          <span className="text-gray-400">TARGET</span>
+          <div className="w-8 h-0 border-t-2 border-dashed" style={{ borderColor: 'var(--color-warning)' }} />
+          <span>Target</span>
         </div>
       </div>
 
       {isComplete && (
-        <div className="mt-5 p-4 rounded border-3 text-center animate-fade-in-up"
-             style={{
-               background: 'linear-gradient(135deg, #001a00 0%, #003300 100%)',
-               borderColor: '#00cc44'
-             }}>
-          <p className="text-neon-green font-bold text-sm uppercase tracking-wider">SIMULATION COMPLETE! CHECK THE RESULTS BELOW.</p>
+        <div className="alert-success mt-5 animate-fade-in-up">
+          <p className="font-semibold text-success">Simulation complete! Check the results below.</p>
         </div>
       )}
     </div>

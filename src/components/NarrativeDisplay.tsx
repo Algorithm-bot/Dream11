@@ -51,7 +51,7 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
       const data = await response.json()
       setNarrative(data.narrative || getFallbackNarrative())
     } catch (e) {
-      setError('USING FALLBACK NARRATIVE')
+      setError('Using fallback narrative')
       setNarrative(getFallbackNarrative())
     } finally {
       setLoading(false)
@@ -60,23 +60,23 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
 
   function getFallbackNarrative() {
     const swingPercent = Math.abs(results.swing * 100)
-    const direction = results.swing > 0 ? 'BOOSTED' : 'DENTED'
+    const direction = results.swing > 0 ? 'boosted' : 'dented'
     const winner = match.winner === match.team2 ? match.team2 : match.team1
 
     return {
-      commentator: `WHAT A TURN OF EVENTS! THE EDIT ${direction} ${match.team2}'S CHANCES BY ${swingPercent.toFixed(1)} PERCENTAGE POINTS. IN THE ORIGINAL TIMELINE, ${winner} PULLED OFF A STUNNING CHASE. BUT IN THIS ALTERNATE REALITY, THE STORY TAKES A DIFFERENT PATH. THE CROWD HOLDS ITS BREATH AS EVERY BALL REWRITES DESTINY.`,
-      hinglish: `KYA BAAT HAI! EDIT NE ${match.team2} KE CHANCES KO ${swingPercent.toFixed(1)}% ${results.swing > 0 ? 'BADHA DIYA' : 'GHATA DIYA'}. ASLI MATCH MEIN ${winner} NE JEET LIYA THA, LEKIN YEH ALTERNATE TIMELINE KUCH AUR HI KAHANI BATA RAHA HAI. HAR BALL KE SAATH MATCH KA HISAAB BADAL RAHA HAI.`,
-      plain: `THE EDIT ${direction} ${match.team2}'S WIN PROBABILITY BY ${swingPercent.toFixed(1)}%. ORIGINALLY ${winner} WON THE CHASE. IN THIS ALTERNATE TIMELINE, THE OUTCOME SHIFTS. THE SIMULATION RAN 5,000 TIMES TO ESTIMATE THIS CHANGE.`,
+      commentator: `What a turn of events! The edit ${direction} ${match.team2}'s chances by ${swingPercent.toFixed(1)} percentage points. In the original timeline, ${winner} pulled off a stunning chase. But in this alternate reality, the story takes a different path. The crowd holds its breath as every ball rewrites destiny.`,
+      hinglish: `Kya baat hai! Edit ne ${match.team2} ke chances ko ${swingPercent.toFixed(1)}% ${results.swing > 0 ? 'badha diya' : 'ghata diya'}. Asli match mein ${winner} ne jeet liya tha, lekin yeh alternate timeline kuch aur hi kahani bata raha hai. Har ball ke saath match ka hisaab badal raha hai.`,
+      plain: `The edit ${direction} ${match.team2}'s win probability by ${swingPercent.toFixed(1)}%. Originally ${winner} won the chase. In this alternate timeline, the outcome shifts. The simulation ran 5,000 times to estimate this change.`,
     }
   }
 
-  const currentNarrative = narrative?.[style] || 'GENERATING STORY...'
+  const currentNarrative = narrative?.[style] || 'Generating story...'
 
   return (
-    <div className="card p-6 hover-lift animate-fade-in-up" style={{ borderColor: '#003322' }}>
+    <div className="card-elevated p-6 hover-lift animate-fade-in-up">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="arcade-title text-sm text-neon-cyan">ALTERNATE TIMELINE STORY</h3>
-        <div className="flex gap-2" role="tablist" aria-label="Narrative style">
+        <h3 className="text-subheading font-bold text-primary">Alternate Timeline Story</h3>
+        <div className="tabs" role="tablist" aria-label="Narrative style">
           {(['commentator', 'hinglish', 'plain'] as const).map(s => (
             <button
               key={s}
@@ -86,17 +86,9 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
               aria-selected={style === s}
               aria-controls={`narrative-panel-${s}`}
               tabIndex={style === s ? 0 : -1}
-              className={`px-3 py-2 rounded border-3 text-xs font-bold transition-all uppercase tracking-wider ${style === s ? 'text-white' : 'text-gray-500 hover:text-neon-cyan'}`}
-              style={{
-                background: style === s
-                  ? 'linear-gradient(90deg, #00ffcc, #00ccff, #ff0066)'
-                  : 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                borderColor: style === s ? '#00ffcc' : '#333333',
-                backgroundSize: '200% 100%',
-                animation: style === s ? 'neon-gradient 2s linear infinite' : 'none'
-              }}
+              className={`tab ${style === s ? 'tab-active' : ''}`}
             >
-              {s.toUpperCase()}
+              {s.charAt(0).toUpperCase() + s.slice(1)}
             </button>
           ))}
         </div>
@@ -104,8 +96,8 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
 
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <div className="w-10 h-10 rounded border-4 border-neon-cyan/30 border-t-neon-cyan animate-pixel-spin" />
-          <span className="ml-3 text-gray-400 text-sm uppercase tracking-wider">GENERATING ALTERNATE TIMELINE...</span>
+          <div className="loader" aria-label="Loading" />
+          <span className="ml-3 text-muted text-sm">Generating alternate timeline...</span>
         </div>
       )}
 
@@ -116,16 +108,8 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
         hidden={style !== 'commentator'}
       >
         {!loading && currentNarrative && (
-          <div className="p-4 rounded border-3 font-mono text-sm leading-relaxed whitespace-pre-wrap animate-fade-in-up"
-               style={{
-                 background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                 borderColor: '#003322',
-                 color: '#cccccc',
-                 fontFamily: '"VT323", monospace',
-                 fontSize: '14px',
-                 lineHeight: '1.8'
-               }}>
-            {currentNarrative}
+          <div className="card p-4 animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-primary)' }}>
+            <p className="font-mono text-sm leading-relaxed whitespace-pre-wrap text-secondary">{currentNarrative}</p>
           </div>
         )}
       </div>
@@ -137,16 +121,8 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
         hidden={style !== 'hinglish'}
       >
         {!loading && narrative?.hinglish && (
-          <div className="p-4 rounded border-3 font-mono text-sm leading-relaxed whitespace-pre-wrap animate-fade-in-up"
-               style={{
-                 background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                 borderColor: '#003322',
-                 color: '#cccccc',
-                 fontFamily: '"VT323", monospace',
-                 fontSize: '14px',
-                 lineHeight: '1.8'
-               }}>
-            {narrative.hinglish}
+          <div className="card p-4 animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-info)' }}>
+            <p className="font-mono text-sm leading-relaxed whitespace-pre-wrap text-secondary">{narrative.hinglish}</p>
           </div>
         )}
       </div>
@@ -158,69 +134,49 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
         hidden={style !== 'plain'}
       >
         {!loading && narrative?.plain && (
-          <div className="p-4 rounded border-3 font-mono text-sm leading-relaxed whitespace-pre-wrap animate-fade-in-up"
-               style={{
-                 background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                 borderColor: '#003322',
-                 color: '#cccccc',
-                 fontFamily: '"VT323", monospace',
-                 fontSize: '14px',
-                 lineHeight: '1.8'
-               }}>
-            {narrative.plain}
+          <div className="card p-4 animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-muted)' }}>
+            <p className="font-mono text-sm leading-relaxed whitespace-pre-wrap text-secondary">{narrative.plain}</p>
           </div>
         )}
       </div>
 
       {error && (
-        <div className="mt-4 p-3 rounded border-3 text-sm animate-fade-in-up"
-             style={{
-               background: 'linear-gradient(135deg, #2d1a00 0%, #3d2a00 100%)',
-               borderColor: '#cc9900',
-               color: '#ffcc00'
-             }}>
+        <div className="alert-warning animate-fade-in-up" role="alert">
           {error}
         </div>
       )}
 
       {/* Key Stats Box */}
-      <div className="mt-6 p-4 rounded border-3 animate-fade-in-up"
-           style={{
-             background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-             borderColor: '#003322'
-           }}>
-        <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">KEY NUMBERS</h4>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="p-3 rounded border-2" style={{ background: '#00001a', borderColor: '#0088cc' }}>
-            <div className="font-bold text-neon-cyan font-mono text-xl">
-              {(results.baseline.winProb * 100).toFixed(1)}%
-            </div>
-            <div className="text-[9px] text-gray-500 uppercase tracking-wider">ORIGINAL WIN PROB</div>
-          </div>
-          <div className="p-3 rounded border-2" style={{ background: '#001a00', borderColor: '#00cc44' }}>
-            <div className="font-bold text-neon-green font-mono text-xl">
-              {(results.counterfactual.winProb * 100).toFixed(1)}%
-            </div>
-            <div className="text-[9px] text-gray-500 uppercase tracking-wider">NEW WIN PROB</div>
-          </div>
-          <div className="p-3 rounded border-2" style={{ background: results.swing > 0 ? '#001a00' : '#2d0000', borderColor: results.swing > 0 ? '#00cc44' : '#cc0044' }}>
-            <div className={`font-bold font-mono text-xl ${results.swing > 0 ? 'text-neon-green' : 'text-neon-magenta'}`}>
-              {results.swing > 0 ? '+' : ''}{(results.swing * 100).toFixed(1)}PP
-            </div>
-            <div className="text-[9px] text-gray-500 uppercase tracking-wider">SWING</div>
-          </div>
-          <div className="p-3 rounded border-2" style={{ background: '#1a001a', borderColor: '#cc0066' }}>
-            <div className="font-bold text-white font-mono text-xl">
-              {results.pValue < 0.001 ? '<0.001' : results.pValue.toFixed(3)}
-            </div>
-            <div className="text-[9px] text-gray-500 uppercase tracking-wider">P-VALUE</div>
-          </div>
-        </div>
+      <div className="stats-grid mt-6 animate-fade-in-up">
+        <StatCard
+          label="Original Win Prob"
+          baseline={(results.baseline.winProb * 100).toFixed(1)}
+          counterfactual={(results.counterfactual.winProb * 100).toFixed(1)}
+          unit="%"
+        />
+        <StatCard
+          label="New Win Prob"
+          baseline={(results.baseline.winProb * 100).toFixed(1)}
+          counterfactual={(results.counterfactual.winProb * 100).toFixed(1)}
+          unit="%"
+        />
+        <StatCard
+          label="Swing"
+          baseline="0"
+          counterfactual={(results.swing * 100).toFixed(1)}
+          unit="pp"
+        />
+        <StatCard
+          label="P-Value"
+          baseline="N/A"
+          counterfactual={results.pValue < 0.001 ? '<0.001' : results.pValue.toFixed(3)}
+          unit=""
+        />
       </div>
 
       {/* Follow-up Questions */}
       <div className="mt-6 animate-fade-in-up">
-        <h4 className="font-bold text-white mb-3 text-xs uppercase tracking-wider">ASK A FOLLOW-UP</h4>
+        <h4 className="font-semibold text-primary text-sm mb-3">Ask a Follow-Up</h4>
         <FollowUpQuestions match={match} results={results} edit={edit} />
       </div>
     </div>
@@ -247,10 +203,10 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
   const generatedId = 'followup-input'
 
   const suggestedQuestions = [
-    `WHY DID THIS EDIT CHANGE THE WIN PROBABILITY BY ${(results.swing * 100).toFixed(1)}%?`,
-    `WHAT WOULD HAPPEN IF WE MADE THIS EDIT EARLIER IN THE INNINGS?`,
-    `HOW DOES THIS COMPARE TO OTHER FAMOUS IPL CHASES?`,
-    `WHICH PLAYER HAD THE BIGGEST IMPACT IN THE COUNTERFACTUAL?`,
+    `Why did this edit change the win probability by ${(results.swing * 100).toFixed(1)}%?`,
+    `What would happen if we made this edit earlier in the innings?`,
+    `How does this compare to other famous IPL chases?`,
+    `Which player had the biggest impact in the counterfactual?`,
   ]
 
   const handleAsk = async () => {
@@ -271,9 +227,9 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
       })
       if (!response.ok) throw new Error('Failed')
       const data = await response.json()
-      setAnswer(data.answer || 'NO ANSWER AVAILABLE')
+      setAnswer(data.answer || 'No answer available')
     } catch {
-      setAnswer('UNABLE TO GENERATE ANSWER. TRY AGAIN LATER.')
+      setAnswer('Unable to generate answer. Try again later.')
     } finally {
       setLoading(false)
     }
@@ -282,28 +238,23 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
-        <label htmlFor={generatedId} className="sr-only">ASK A FOLLOW-UP QUESTION ABOUT THE SIMULATION</label>
+        <label htmlFor={generatedId} className="sr-only">Ask a follow-up question about the simulation</label>
         <input
           id={generatedId}
           type="text"
           value={question}
           onChange={e => setQuestion(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleAsk()}
-          placeholder="ASK ABOUT THE SIMULATION..."
+          placeholder="Ask about the simulation..."
           className="input flex-1"
           aria-describedby="followup-suggestions"
-          style={{
-            background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-            borderColor: '#003322',
-            color: '#00ffcc'
-          }}
         />
         <button
           onClick={handleAsk}
           disabled={loading || !question.trim()}
           className="btn-primary whitespace-nowrap text-sm"
         >
-          {loading ? 'THINKING...' : 'ASK'}
+          {loading ? 'Thinking...' : 'Ask'}
         </button>
       </div>
 
@@ -313,12 +264,7 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
             key={i}
             onClick={() => { setQuestion(q); handleAsk(); }}
             disabled={loading}
-            className="text-[9px] px-3 py-2 rounded border-3 transition-all disabled:opacity-50 hover-lift font-mono uppercase tracking-wider"
-            style={{
-              background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-              borderColor: '#003322',
-              color: '#555555'
-            }}
+            className="btn-outline text-sm text-caption"
           >
             {q}
           </button>
@@ -326,15 +272,40 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
       </div>
 
       {answer && (
-        <div className="p-4 rounded border-3 animate-fade-in-up" role="region" aria-label="Answer"
-             style={{
-               background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-               borderColor: '#003322'
-             }}>
-          <div className="font-bold text-white text-xs uppercase tracking-wider mb-2">ANSWER:</div>
-          <p className="text-gray-300 text-sm font-mono leading-relaxed">{answer}</p>
+        <div className="card p-4 animate-fade-in-up border-l-4" role="region" aria-label="Answer" style={{ borderColor: 'var(--color-primary)' }}>
+          <div className="font-semibold text-primary text-xs uppercase tracking-wider mb-2">Answer:</div>
+          <p className="text-secondary text-sm font-mono leading-relaxed">{answer}</p>
         </div>
       )}
+    </div>
+  )
+}
+
+interface StatCardProps {
+  label: string
+  baseline: string
+  counterfactual: string
+  unit: string
+}
+
+function StatCard({ label, baseline, counterfactual, unit }: StatCardProps) {
+  const diff = parseFloat(counterfactual) - parseFloat(baseline)
+  const isPositive = diff > 0
+
+  return (
+    <div className="stat-card p-4 hover-lift">
+      <div className="stat-label">{label}</div>
+      <div className="flex items-baseline justify-between">
+        <div className="stat-value font-mono">
+          {counterfactual} <span className="text-sm font-normal text-muted">{unit}</span>
+        </div>
+        <div className={`text-caption font-bold font-mono ${isPositive ? 'text-success' : diff < 0 ? 'text-error' : 'text-muted'}`}>
+          {diff > 0 ? '+' : ''}{diff.toFixed(1)}{unit}
+        </div>
+      </div>
+      <div className="text-caption text-muted mt-1 font-mono">
+        Was {baseline} {unit}
+      </div>
     </div>
   )
 }

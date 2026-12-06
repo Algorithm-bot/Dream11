@@ -69,14 +69,10 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen relative">
-      {/* Cricket background decorations */}
-      <div className="cricket-bg" aria-hidden="true" />
-      <div className="cricket-bat-bg" aria-hidden="true" />
-
+    <div className="min-h-screen">
       {/* Skip to main content link */}
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-neon-cyan focus:text-[#001100] focus:rounded focus:border-2 focus:border-neon-cyan">
-        SKIP TO MAIN CONTENT
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded focus:border-2 focus:border-primary">
+        Skip to main content
       </a>
 
       <Header onHomeClick={handleBackToHome} />

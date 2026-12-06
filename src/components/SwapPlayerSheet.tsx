@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { FullMatchData, Edit, PlayerData } from '../types';
 import { getTeamColors } from '../lib/teamColors';
-import { GlossaryTooltip, HelpIcon } from './GlossaryTooltip';
 
 interface SwapPlayerSheetProps {
   matchData: FullMatchData;
@@ -67,103 +66,74 @@ export function SwapPlayerSheet({ matchData, ballIndex, playerRates, onSubmit, o
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 bg-black/80 z-40 transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'} crt-effect`}
+        className={`fixed inset-0 bg-black/50 z-[var(--z-modal-backdrop)] transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         onClick={onCancel}
         aria-hidden="true"
       />
 
       {/* Sheet - Bottom on mobile, Side on desktop */}
       <div
-        className={`fixed z-50 transition-all duration-200 ease-out ${
+        className={`fixed z-[var(--z-modal)] transition-all duration-200 ease-out ${
           isOpen ? 'opacity-100 translate-y-0 translate-x-0' : 'opacity-0 translate-y-full translate-x-full'
         } md:translate-y-0 md:right-0 md:top-0 md:h-full md:w-96 max-w-full`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="swap-sheet-title"
       >
-        <div className="card rounded-t-none md:rounded-t-none md:rounded-l-none shadow-[12px_12px_0_rgba(0,0,0,0.5)] max-h-[90vh] md:max-h-full flex flex-col"
-             style={{
-               background: 'linear-gradient(135deg, #0a0a0f 0%, #0d0d1a 50%, #0a0a0f 100%)',
-               borderColor: '#00ffcc',
-               borderWidth: '4px'
-             }}>
+        <div className="sheet flex flex-col max-h-[90vh] md:max-h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b sticky top-0 z-10"
-               style={{ borderColor: '#003322', background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)' }}>
-            <h2 id="swap-sheet-title" className="arcade-title text-sm flex items-center gap-2">
-              SWAP BATTER
-              <GlossaryTooltip term="batter" position="bottom">
-                <HelpIcon term="batter" label="WHAT IS A BATTER?" />
-              </GlossaryTooltip>
-            </h2>
+          <div className="flex items-center justify-between p-4 border-b border-[var(--color-border)] sticky top-0 z-10 bg-[var(--color-bg-card)]">
+            <h2 id="swap-sheet-title" className="text-heading font-bold">Swap Batter</h2>
             <button
               onClick={onCancel}
-              className="btn-secondary px-3 py-2 text-sm"
-              aria-label="CLOSE"
+              className="btn-ghost p-2"
+              aria-label="Close"
             >
-              [X]
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-5">
+          <div className="flex-1 overflow-y-auto p-4 space-y-6">
             {/* Current Batter */}
-            <div className="p-4 rounded border-3 hover-lift animate-fade-in-up"
-                 style={{
-                   background: `linear-gradient(135deg, ${battingColors.primary}22 0%, ${battingColors.primary}00 100%)`,
-                   borderColor: battingColors.primary
-                 }}>
+            <div className="card p-4 hover-lift animate-fade-in-up" style={{ borderLeft: `3px solid ${battingColors.primary}` }}>
               <div className="flex items-center justify-between mb-2">
-                <GlossaryTooltip term="batter" position="top">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider cursor-help">CURRENT BATTER</span>
-                </GlossaryTooltip>
-                <span className="badge badge-cyan px-2 py-1 text-xs">
-                  BALL {ballIndex + 1}
-                </span>
+                <span className="text-caption font-semibold text-muted uppercase tracking-wider">Current Batter</span>
+                <span className="badge-primary px-2 py-1 text-caption">Ball {ballIndex + 1}</span>
               </div>
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded border-3 flex items-center justify-center text-white font-bold text-xl"
-                     style={{
-                       background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})`,
-                       borderColor: battingColors.dark
-                     }}>
+                <div className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-xl" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
                   {currentBatter.split(' ').map(n => n[0]).join('').slice(0, 2)}
                 </div>
                 <div>
-                  <p className="font-bold text-white text-lg">{currentBatter}</p>
-                  <p className="text-sm text-gray-400 uppercase tracking-wider">{battingTeam}</p>
+                  <p className="font-semibold text-primary text-lg">{currentBatter}</p>
+                  <p className="text-sm text-muted">{battingTeam}</p>
                 </div>
               </div>
             </div>
 
             {/* Search */}
             <div className="animate-fade-in-up">
-              <GlossaryTooltip term="innings" position="top">
-                <label htmlFor="player-search" className="block text-xs font-bold text-gray-400 mb-2 uppercase tracking-wider cursor-help flex items-center gap-2">
-                  SELECT REPLACEMENT
-                  <HelpIcon term="innings" label="WHAT IS A BATTING ORDER?" />
-                </label>
-              </GlossaryTooltip>
+              <label htmlFor="player-search" className="block text-caption font-semibold text-muted mb-2 uppercase tracking-wider">
+                Select Replacement
+              </label>
               <input
                 id="player-search"
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="SEARCH BY NAME..."
+                placeholder="Search by name..."
                 className="input"
                 autoFocus
-                style={{
-                  background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                  borderColor: '#003322',
-                  color: '#00ffcc'
-                }}
               />
             </div>
 
             {/* Player List */}
             <div className="space-y-2 max-h-64 overflow-y-auto scrollbar-thin animate-fade-in-up">
               {filteredBatters.length === 0 ? (
-                <p className="text-center text-gray-500 py-8 text-sm uppercase tracking-wider">NO PLAYERS FOUND</p>
+                <p className="text-center text-muted py-8 text-sm">No players found</p>
               ) : (
                 filteredBatters.map(player => (
                   <PlayerOption
@@ -182,48 +152,34 @@ export function SwapPlayerSheet({ matchData, ballIndex, playerRates, onSubmit, o
 
             {/* Selected Player Details */}
             {selectedPlayer && (
-              <div className="p-4 rounded border-3 hover-lift animate-fade-in-up"
-                   style={{
-                     background: 'linear-gradient(135deg, #00001a 0%, #000033 100%)',
-                     borderColor: '#0088cc'
-                   }}>
-                <h3 className="font-bold text-neon-cyan text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
-                  REPLACEMENT STATS
-                  <GlossaryTooltip term="chase" position="top">
-                    <HelpIcon term="chase" label="WHAT DO THESE STATS MEAN?" />
-                  </GlossaryTooltip>
-                </h3>
+              <div className="card p-4 hover-lift animate-fade-in-up border-l-4" style={{ borderColor: 'var(--color-primary)' }}>
+                <h3 className="font-semibold text-primary text-sm uppercase tracking-wider mb-3">Replacement Stats</h3>
                 <PlayerStatsDisplay player={selectedPlayer} />
               </div>
             )}
 
             {/* Note */}
-            <div className="p-4 rounded border-3 animate-fade-in-up"
-                 style={{
-                   background: 'linear-gradient(135deg, #1a1a00 0%, #2d2d00 100%)',
-                   borderColor: '#cc9900'
-                 }}>
-              <p className="text-yellow-300 text-xs uppercase tracking-wider">
-                <strong className="text-neon-yellow">NOTE:</strong> THIS MODELS BATTING NUMBERS ONLY. CAPTAINCY, FIELDING, AND MATCH-UPS ARE NOT SIMULATED.
+            <div className="alert-warning animate-fade-in-up">
+              <p className="text-caption text-muted">
+                <strong className="text-warning">Note:</strong> This models batting numbers only. Captaincy, fielding, and match-ups are not simulated.
               </p>
             </div>
           </div>
 
           {/* Submit Button */}
-          <div className="p-4 border-t sticky bottom-0 animate-fade-in-up"
-               style={{ borderColor: '#003322', background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)' }}>
+          <div className="p-4 border-t border-[var(--color-border)] sticky bottom-0 animate-fade-in-up bg-[var(--color-bg-hover)]">
             <button
               onClick={handleSubmit}
               disabled={!replacementPlayerId}
-              className="w-full btn-primary py-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wider"
+              className="w-full btn-primary py-3 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              APPLY & ADD TO LIST
+              Apply & Add to List
             </button>
             <button
               onClick={onCancel}
-              className="w-full btn-secondary py-3 mt-2 uppercase tracking-wider"
+              className="w-full btn-secondary py-3 mt-2"
             >
-              BACK TO REWRITE
+              Back to Rewrite
             </button>
           </div>
         </div>
@@ -268,38 +224,27 @@ function PlayerOption({ player, isSelected, onSelect, battingColors }: PlayerOpt
   return (
     <button
       onClick={onSelect}
-      className={`w-full p-3 rounded border-3 transition-all text-left hover-lift ${isSelected ? 'scale-105' : ''}`}
-      style={{
-        background: isSelected
-          ? 'linear-gradient(135deg, rgba(0,255,204,0.2) 0%, rgba(0,204,255,0.1) 100%)'
-          : 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-        borderColor: isSelected ? '#00ffcc' : '#333333',
-        boxShadow: isSelected ? '4px 4px 0 rgba(0,0,0,0.3), 0 0 20px rgba(0,255,204,0.2)' : '3px 3px 0 rgba(0,0,0,0.3)',
-      }}
+      className={`card-interactive w-full p-3 text-left transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
     >
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded border-3 flex items-center justify-center text-white font-bold"
-             style={{
-               background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})`,
-               borderColor: battingColors.dark
-             }}>
+        <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold" style={{ background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})` }}>
           {player.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-bold text-white truncate">{player.name}</p>
-          <div className="flex items-center gap-2 text-[10px] text-gray-500 font-mono uppercase tracking-wider">
-            <span>AVG: {avg.toFixed(1)}</span>
-            <span className="text-gray-600">|</span>
+          <p className="font-semibold text-primary truncate">{player.name}</p>
+          <div className="flex items-center gap-2 text-caption text-muted font-mono">
+            <span>Avg: {avg.toFixed(1)}</span>
+            <span className="text-muted">|</span>
             <span>SR: {sr.toFixed(0)}</span>
-            <span className="text-gray-600">|</span>
-            <span>{totalBallsFaced} BALLS</span>
+            <span className="text-muted">|</span>
+            <span>{totalBallsFaced} balls</span>
             {!hasEnoughData && (
-              <span className="badge badge-amber text-[9px]">LIMITED DATA</span>
+              <span className="badge-warning text-xs">Limited Data</span>
             )}
           </div>
         </div>
         {isSelected && (
-          <svg className="w-6 h-6 flex-shrink-0 text-neon-cyan" fill="currentColor" viewBox="0 0 20 20">
+          <svg className="w-6 h-6 flex-shrink-0 text-primary" fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
           </svg>
         )}
@@ -337,7 +282,7 @@ function PlayerStatsDisplay({ player }: PlayerStatsDisplayProps) {
   }
 
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div className="stats-grid">
       {(['powerplay', 'middle', 'death'] as const).map(phase => {
         const stats = phaseStats[phase];
         const avg = stats.dismissals > 0 ? stats.runs / stats.dismissals : stats.runs;
@@ -345,36 +290,32 @@ function PlayerStatsDisplay({ player }: PlayerStatsDisplayProps) {
         const bpb = stats.balls > 0 ? stats.boundaries / stats.balls : 0;
 
         const phaseColors = {
-          powerplay: { border: '#00ff66', label: 'POWERPLAY (1-6)' },
-          middle: { border: '#00ccff', label: 'MIDDLE (7-15)' },
-          death: { border: '#ff0066', label: 'DEATH (16-20)' },
+          powerplay: { color: 'var(--color-success)', label: 'Powerplay (1-6)' },
+          middle: { color: 'var(--color-info)', label: 'Middle (7-15)' },
+          death: { color: 'var(--color-error)', label: 'Death (16-20)' },
         };
         const pColor = phaseColors[phase];
 
         return (
-          <div key={phase} className="text-center p-3 rounded border-3"
-               style={{
-                 background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%)',
-                 borderColor: pColor.border
-               }}>
-            <p className="text-[9px] font-bold uppercase tracking-wider mb-1" style={{ color: pColor.border }}>{pColor.label}</p>
-            <p className="font-bold text-white text-lg font-mono">{stats.balls} BALLS</p>
-            <div className="grid grid-cols-3 gap-1 mt-2 text-[9px]">
+          <div key={phase} className="stat-card text-center p-3" style={{ borderColor: pColor.color }}>
+            <p className="stat-label" style={{ color: pColor.color }}>{pColor.label}</p>
+            <p className="stat-value font-mono">{stats.balls} balls</p>
+            <div className="grid grid-cols-3 gap-1 mt-2 text-caption">
               <div>
-                <p className="text-gray-500 uppercase tracking-wider">AVG</p>
-                <p className="font-bold text-white font-mono">{avg.toFixed(1)}</p>
+                <p className="text-muted">Avg</p>
+                <p className="font-semibold text-primary font-mono">{avg.toFixed(1)}</p>
               </div>
               <div>
-                <p className="text-gray-500 uppercase tracking-wider">SR</p>
-                <p className="font-bold text-white font-mono">{sr.toFixed(0)}</p>
+                <p className="text-muted">SR</p>
+                <p className="font-semibold text-primary font-mono">{sr.toFixed(0)}</p>
               </div>
               <div>
-                <p className="text-gray-500 uppercase tracking-wider">B/B</p>
-                <p className="font-bold text-white font-mono">{(bpb * 100).toFixed(1)}%</p>
+                <p className="text-muted">B/B</p>
+                <p className="font-semibold text-primary font-mono">{(bpb * 100).toFixed(1)}%</p>
               </div>
             </div>
             {stats.balls < 60 && (
-              <p className="text-[8px] text-yellow-400 mt-1 uppercase tracking-wider">LIMITED DATA</p>
+              <p className="text-xs text-warning mt-1">Limited data</p>
             )}
           </div>
         );

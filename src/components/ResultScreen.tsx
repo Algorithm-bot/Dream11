@@ -3,7 +3,6 @@ import { MatchSummary, SimResult, Edit } from '../types'
 import { SwingChart } from './SwingChart'
 import { DistributionChart } from './DistributionChart'
 import { NarrativeDisplay } from './NarrativeDisplay'
-import { GlossaryTooltip, HelpIcon } from './GlossaryTooltip'
 
 interface ResultScreenProps {
   match: MatchSummary
@@ -73,9 +72,6 @@ export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }
           <div className="text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-1 text-xs text-gray-400 mb-2 uppercase tracking-wider">
               BASELINE WIN PROBABILITY
-              <GlossaryTooltip term="chase" position="top">
-                <HelpIcon term="chase" label="WHAT IS BASELINE PROBABILITY?" />
-              </GlossaryTooltip>
             </div>
             <div className="arcade-title text-xl text-neon-cyan">
               {(results.baseline.winProb * 100).toFixed(1)}%
@@ -107,9 +103,6 @@ export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }
           <div className="text-center sm:text-right">
             <div className="flex items-center justify-center sm:justify-end gap-1 text-xs text-gray-400 mb-2 uppercase tracking-wider">
               COUNTERFACTUAL WIN PROBABILITY
-              <GlossaryTooltip term="chase" position="top">
-                <HelpIcon term="chase" label="WHAT IS COUNTERFACTUAL PROBABILITY?" />
-              </GlossaryTooltip>
             </div>
             <div className="arcade-title text-xl text-neon-cyan">
               {(results.counterfactual.winProb * 100).toFixed(1)}%
@@ -122,12 +115,9 @@ export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }
             <span className={`font-bold ${results.swing > 0 ? 'text-neon-green' : 'text-neon-magenta'}`}>
               THE EDIT {swingDirection} {match.team2}'S WIN PROBABILITY BY <strong>{swingPercent.toFixed(1)} PERCENTAGE POINTS</strong>.
             </span>
-            <GlossaryTooltip term="chase" position="top">
-              <span className={`badge ${isSignificant ? 'badge-green' : 'badge-amber'} px-3 py-1.5`}>
-                {isSignificant ? 'STATISTICALLY SIGNIFICANT (P < 0.05)' : `NOT SIGNIFICANT (P = ${results.pValue.toFixed(3)})`}
-                <HelpIcon term="chase" label="WHAT DOES P-VALUE MEAN?" />
-              </span>
-            </GlossaryTooltip>
+            <span className={`badge ${isSignificant ? 'badge-green' : 'badge-amber'} px-3 py-1.5`}>
+              {isSignificant ? 'STATISTICALLY SIGNIFICANT (P < 0.05)' : `NOT SIGNIFICANT (P = ${results.pValue.toFixed(3)})`}
+            </span>
             <span className="text-gray-500 uppercase tracking-wider">BASED ON 5,000 SIMULATIONS PER SCENARIO</span>
           </div>
         </div>
@@ -153,9 +143,6 @@ export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }
           >
             <span className="flex items-center gap-1 uppercase tracking-wider">
               {tab.icon} {tab.label}
-              <GlossaryTooltip term="over" position="bottom">
-                <HelpIcon term="over" label={tab.desc} />
-              </GlossaryTooltip>
             </span>
             {activeTab === tab.id && (
               <div className="absolute bottom-[-3px] left-1/2 -translate-x-1/2 w-2 h-2 rotate-45" style={{ background: '#00ffcc' }} />
@@ -167,12 +154,9 @@ export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }
       {/* Tab Content */}
       {activeTab === 'summary' && (
         <div role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" className="animate-fade-in-up">
-          <GlossaryTooltip term="over" position="top">
-            <p className="text-xs text-gray-500 mb-4 text-center uppercase tracking-wider">
-              TIMELINE SHOWS WIN PROBABILITY AT EACH <span className="font-bold cursor-help">OVER</span> (SET OF 6 BALLS)
-              <HelpIcon term="over" />
-            </p>
-          </GlossaryTooltip>
+          <p className="text-xs text-gray-500 mb-4 text-center uppercase tracking-wider">
+            TIMELINE SHOWS WIN PROBABILITY AT EACH <span className="font-bold">OVER</span> (SET OF 6 BALLS)
+          </p>
           <SwingChart swingPoints={swingPoints} edit={edit} />
         </div>
       )}

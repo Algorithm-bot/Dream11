@@ -7,7 +7,6 @@ import { SwapPlayerSheet } from '../components/SwapPlayerSheet';
 import { RunAnimation } from '../components/RunAnimation';
 import { ResultCard } from '../components/ResultCard';
 import { WelcomeOverlay, useWelcomeOverlay } from '../components/WelcomeOverlay';
-import { GlossaryTooltip, HelpIcon } from '../components/GlossaryTooltip';
 import { loadMatchData, loadLeagueRates, loadPlayersData } from '../lib/data';
 import { getTeamColors, generateTeamCSSVars } from '../lib/teamColors';
 import { formatDate } from '../lib/format';
@@ -96,7 +95,7 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
         setPlayerRates(playerMap);
         setLoading(false);
       } catch (e) {
-        setError('FAILED TO LOAD MATCH DATA. PLEASE TRY AGAIN.');
+        setError('Failed to load match data. Please try again.');
         setLoading(false);
       }
     }
@@ -235,7 +234,7 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
     };
 
     worker.onerror = () => {
-      setError('SIMULATION FAILED. PLEASE TRY AGAIN.');
+      setError('Simulation failed. Please try again.');
       setSimulating(false);
     };
   }, [matchData, leagueRates, playerRates, matchId, onSimulationComplete]);
@@ -278,20 +277,20 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
 
     switch (edit.type) {
       case 'change_ball':
-        return `BALL ${overBall}: CHANGE OUTCOME TO ${(edit as any).newOutcome?.toUpperCase()}`;
+        return `Ball ${overBall}: Change outcome to ${(edit as any).newOutcome?.toUpperCase()}`;
       case 'reprieve':
-        return `BALL ${overBall}: REPRIEVE - SCORED ${(edit as any).runsInstead} RUN${(edit as any).runsInstead !== 1 ? 'S' : ''} INSTEAD OF WICKET`;
+        return `Ball ${overBall}: Reprieve - scored ${(edit as any).runsInstead} run${(edit as any).runsInstead !== 1 ? 's' : ''} instead of wicket`;
       case 'add_wicket':
-        return `BALL ${overBall}: ADD WICKET`;
+        return `Ball ${overBall}: Add wicket`;
       case 'swap_player': {
-        const role = (edit as any).role === 'bat' ? 'BATTER' : 'BOWLER';
+        const role = (edit as any).role === 'bat' ? 'Batter' : 'Bowler';
         const fromBall = (edit as any).fromBall;
-        const from = fromBall === 'start' ? 'START OF INNINGS' :
-          (fromBall && typeof fromBall === 'object') ? `BALL ${fromBall.over}.${fromBall.ball}` : '?';
-        return `SWAP ${role}: ${(edit as any).outPlayerId} → ${(edit as any).inPlayerId} FROM ${from}`;
+        const from = fromBall === 'start' ? 'Start of innings' :
+          (fromBall && typeof fromBall === 'object') ? `Ball ${fromBall.over}.${fromBall.ball}` : '?';
+        return `Swap ${role}: ${(edit as any).outPlayerId} → ${(edit as any).inPlayerId} from ${from}`;
       }
       default:
-        return 'UNKNOWN EDIT';
+        return 'Unknown edit';
     }
   }, []);
 
@@ -347,10 +346,9 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center animate-fade-in-down">
           <div className="relative mx-auto mb-6">
-            <div className="w-16 h-16 rounded border-4 border-neon-cyan/30 border-t-neon-cyan animate-pixel-spin" />
-            <div className="absolute inset-0 w-16 h-16 rounded border-4 border-neon-magenta/30 border-t-neon-magenta animate-pixel-spin" style={{ animationDirection: 'reverse', animationDuration: '2s' }} />
+            <div className="w-16 h-16 rounded-full border-4 border-[var(--color-primary-light)] border-t-primary animate-spin" />
           </div>
-          <p className="arcade-title text-sm animate-pixel-pulse">LOADING MATCH DATA...</p>
+          <p className="text-heading font-bold text-primary animate-pulse">Loading match data…</p>
           <p className="sr-only">Loading match data...</p>
         </div>
       </div>
@@ -360,14 +358,14 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
   if (error || !matchData) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="card p-8 max-w-md text-center animate-fade-in-up" style={{ borderColor: '#cc0044' }}>
-          <div className="w-16 h-16 rounded mx-auto mb-4 flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #cc0044, #ff0066)' }}>
+        <div className="card-elevated p-8 max-w-md text-center animate-fade-in-up" style={{ borderColor: 'var(--color-error)' }}>
+          <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center" style={{ background: 'var(--gradient-error)' }}>
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <p className="text-neon-magenta mb-4 text-lg">{error || 'MATCH NOT FOUND'}</p>
-          <button onClick={onBack} className="btn-danger">[BACK TO MATCHES]</button>
+          <p className="text-error mb-4 text-lg">{error || 'Match not found'}</p>
+          <button onClick={onBack} className="btn-danger">Back to Matches</button>
         </div>
       </div>
     );
@@ -377,14 +375,10 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
   const bowlingTeam = matchData.team1;
 
   return (
-    <div className="min-h-screen relative" style={matchData ? generateTeamCSSVars(matchData.team1, matchData.team2) as React.CSSProperties : {}}>
-      {/* Cricket background decorations */}
-      <div className="cricket-bg" aria-hidden="true" />
-      <div className="cricket-bat-bg" aria-hidden="true" />
-
+    <div className="min-h-screen" style={matchData ? generateTeamCSSVars(matchData.team1, matchData.team2) as React.CSSProperties : {}}>
       <Header onHomeClick={onBack} />
 
-      <main className="container mx-auto px-4 py-6 max-w-4xl relative z-10">
+      <main className="container-main py-8 md:py-12 relative z-10">
         {/* Match Header */}
         <MatchHeader
           matchData={matchData}
@@ -394,19 +388,16 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
         />
 
         {/* Over Ribbon - Ball by ball timeline */}
-        <section className="mb-6 animate-fade-in-up" aria-label="Ball by ball timeline">
+        <section className="mb-8 animate-fade-in-up" aria-label="Ball by ball timeline">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="arcade-title text-sm flex items-center gap-2">
-              <span className="badge badge-cyan px-3 py-1">TIMELINE</span>
-              CHASE TIMELINE
-              <GlossaryTooltip term="chase" position="top">
-                <HelpIcon term="chase" label="WHAT IS A RUN CHASE?" />
-              </GlossaryTooltip>
+            <h2 className="text-heading font-bold flex items-center gap-3">
+              <span className="badge-primary px-3 py-1">Timeline</span>
+              Chase Timeline
             </h2>
-            <div className="flex items-center gap-2 text-xs text-gray-400 font-mono uppercase tracking-wider">
-              <span className="flex items-center gap-1 px-2 py-1 rounded border-2" style={{ background: 'rgba(255,204,0,0.1)', borderColor: '#cc9900' }}>
-                <span className="w-2 h-2 rounded bg-amber-400 animate-pixel-pulse" />
-                <span className="text-amber-300">KEY MOMENTS HIGHLIGHTED</span>
+            <div className="flex items-center gap-2 text-caption text-muted font-mono">
+              <span className="flex items-center gap-1 px-2 py-1 rounded border badge-warning">
+                <span className="w-2 h-2 rounded bg-[var(--color-warning)] animate-pulse" />
+                <span>Key moments highlighted</span>
               </span>
             </div>
           </div>
@@ -454,38 +445,36 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
 
         {/* Pending Edits List - shown when there are pending edits */}
         {!simulating && !baselineResult && pendingEdits.length > 0 && !showResultCard && (
-          <div className="card mb-6 animate-fade-in-up hover-lift" style={{ borderColor: 'rgba(0,255,204,0.3)' }}>
-            <div className="p-4 border-b flex items-center justify-between" style={{ borderColor: '#003322' }}>
-              <h3 className="arcade-title text-xs flex items-center gap-2">
-                <svg className="w-4 h-4 text-neon-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="card-elevated mb-8 animate-fade-in-up hover-lift">
+            <div className="p-4 border-b flex items-center justify-between">
+              <h3 className="text-subheading font-bold flex items-center gap-2">
+                <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                 </svg>
-                PENDING CHANGES ({pendingEdits.length})
+                Pending Changes ({pendingEdits.length})
               </h3>
               <button
                 onClick={clearPendingEdits}
-                className="btn-secondary text-xs"
+                className="btn-ghost text-sm"
                 aria-label="Clear all pending edits"
               >
-                [CLEAR ALL]
+                Clear All
               </button>
             </div>
-            <div className="divide-y" style={{ borderColor: '#003322' }}>
+            <div className="divide-y divide-[var(--color-border)]">
               {pendingEdits.map((pendingEdit) => (
-                <div key={pendingEdit.id} className="p-4 flex items-center justify-between gap-4 hover-lift animate-fade-in-up"
-                     style={{ background: 'linear-gradient(135deg, rgba(0,255,204,0.05) 0%, rgba(0,204,255,0.02) 100%)' }}>
+                <div key={pendingEdit.id} className="p-4 flex items-center justify-between gap-4 hover-lift animate-fade-in-up">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-white font-bold font-mono truncate uppercase tracking-wider">{pendingEdit.description}</p>
-                    <p className="text-[10px] text-gray-500 mt-0.5 uppercase tracking-wider">
-                      TYPE: {pendingEdit.edit.type.replace('_', ' ').toUpperCase()}
-                      {pendingEdit.edit.ballIndex !== undefined && ` • BALL INDEX: ${pendingEdit.edit.ballIndex}`}
+                    <p className="text-body font-semibold font-mono truncate">{pendingEdit.description}</p>
+                    <p className="text-caption text-muted mt-0.5">
+                      Type: {pendingEdit.edit.type.replace('_', ' ')}
+                      {pendingEdit.edit.ballIndex !== undefined && ` • Ball index: ${pendingEdit.edit.ballIndex}`}
                     </p>
                   </div>
                   <button
                     onClick={() => removePendingEdit(pendingEdit.id)}
-                    className="p-2 text-gray-500 hover:text-neon-magenta hover:bg-red-500/10 rounded border-2 transition-all duration-200 flex-shrink-0"
-                    style={{ borderColor: '#333333' }}
-                    aria-label={`REMOVE EDIT: ${pendingEdit.description}`}
+                    className="btn-ghost p-2 text-muted hover:text-error hover:bg-[var(--color-error-light)] rounded-lg flex-shrink-0 transition-colors"
+                    aria-label={`Remove edit: ${pendingEdit.description}`}
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -494,44 +483,42 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
                 </div>
               ))}
             </div>
-            <div className="p-4 border-t" style={{ borderColor: '#003322', background: 'linear-gradient(135deg, rgba(0,255,204,0.05) 0%, rgba(0,204,255,0.02) 100%)' }}>
+            <div className="p-4 border-t border-[var(--color-border)] bg-[var(--color-bg-hover)]">
               <button
                 onClick={runAllSimulations}
                 disabled={simulating}
-                className="btn-primary w-full px-8 py-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-primary w-full px-8 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {simulating ? 'SIMULATING...' : 'RUN SIMULATION WITH ALL CHANGES (5,000 ITERATIONS)'}
+                {simulating ? 'Simulating…' : 'Run Simulation with All Changes (5,000 iterations)'}
               </button>
-              <p className="text-[10px] text-gray-500 mt-2 text-center font-mono uppercase tracking-wider">TAKES ~10-15 SECONDS. RUNS IN THE WHAT-IF MACHINE.</p>
+              <p className="text-caption text-muted mt-2 text-center font-mono">Takes ~10-15 seconds. Runs in the What-If Machine.</p>
             </div>
           </div>
         )}
 
         {/* Start simulation prompt when not simulating and no results, and no pending edits */}
         {!simulating && !baselineResult && pendingEdits.length === 0 && selectedBallIndex !== null && !showResultCard && (
-          <div className="card p-6 text-center animate-fade-in-up hover-lift" style={{ borderColor: 'rgba(0,255,204,0.2)' }}>
-            <div className="w-12 h-12 rounded mx-auto mb-4 flex items-center justify-center"
-                 style={{ background: 'linear-gradient(135deg, rgba(0,255,204,0.2) 0%, rgba(0,204,255,0.1) 100%)', border: '3px solid #00ffcc' }}>
-              <svg className="w-7 h-7 text-neon-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="card p-6 text-center animate-fade-in-up hover-lift">
+            <div className="w-12 h-12 rounded-full mx-auto mb-4 flex items-center justify-center" style={{ background: 'var(--gradient-primary-light)' }}>
+              <svg className="w-7 h-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <p className="text-gray-300 mb-2 text-lg font-mono uppercase tracking-wider">CLICK A BALL IN THE TIMELINE TO ADD AN EDIT, OR SELECT MULTIPLE BALLS TO BUILD A SCENARIO.</p>
-            <p className="text-sm text-gray-500 uppercase tracking-wider">YOUR EDITS WILL APPEAR ABOVE BEFORE YOU ACTIVATE THE WHAT-IF MACHINE.</p>
+            <p className="text-body text-secondary mb-2 font-mono">Click a ball in the timeline to add an edit, or select multiple balls to build a scenario.</p>
+            <p className="text-sm text-muted">Your edits will appear above before you activate the What-If Machine.</p>
           </div>
         )}
 
         {/* Show prompt when no ball selected and no pending edits */}
         {!simulating && !baselineResult && pendingEdits.length === 0 && selectedBallIndex === null && !showResultCard && (
-          <div className="card p-8 text-center animate-fade-in-up hover-lift" style={{ borderColor: 'rgba(0,255,204,0.15)' }}>
-            <div className="w-16 h-16 rounded mx-auto mb-4 flex items-center justify-center"
-                 style={{ background: 'linear-gradient(135deg, rgba(255,204,0,0.15) 0%, rgba(255,255,0,0.1) 100%)', border: '3px solid #ffcc00' }}>
-              <svg className="w-8 h-8 text-neon-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="card p-8 text-center animate-fade-in-up hover-lift">
+            <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center" style={{ background: 'var(--gradient-warning-light)' }}>
+              <svg className="w-8 h-8 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <p className="text-gray-300 mb-2 text-lg font-mono uppercase tracking-wider">SELECT A MOMENT IN THE TIMELINE TO BEGIN YOUR JOURNEY.</p>
-            <p className="text-sm text-gray-500 uppercase tracking-wider">CLICK ANY BALL ABOVE TO REWRITE HISTORY.</p>
+            <p className="text-body text-secondary mb-2 font-mono">Select a moment in the timeline to begin your journey.</p>
+            <p className="text-sm text-muted">Click any ball above to rewrite history.</p>
           </div>
         )}
       </main>
@@ -545,7 +532,6 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
           onEditTypeChange={setEditType}
           onSubmit={handleEditSubmit}
           onCancel={() => { setShowRewriteSheet(false); setSelectedBallIndex(null); }}
-          onSwapPlayer={() => { setShowRewriteSheet(false); setShowSwapSheet(true); }}
         />
       )}
 
@@ -586,57 +572,51 @@ function MatchHeader({
   const isChaseWon = matchData.winner === battingTeam;
 
   return (
-    <div className="mb-6 animate-fade-in-down">
+    <div className="mb-8 animate-fade-in-down">
       <div className="flex items-center justify-between mb-4">
-        <button onClick={onBack} className="btn-secondary p-2 text-xs" aria-label="BACK TO MATCHES" style={{ minWidth: 'auto', padding: '8px' }}>
+        <button onClick={onBack} className="btn-ghost p-2" aria-label="Back to matches">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
         <div className="flex-1 text-center px-4">
-          <p className="text-xs text-gray-400 font-mono uppercase tracking-wider">{formatDate(matchData.date)} • {matchData.venue.split(',')[0]}</p>
+          <p className="text-caption text-muted font-mono">{formatDate(matchData.date)} • {matchData.venue.split(',')[0]}</p>
         </div>
         <div className="w-10" />
       </div>
 
-      <div className="card overflow-hidden relative hover-lift" style={{ borderColor: '#003322' }}>
-        {/* Animated background */}
-        <div className="absolute inset-0 opacity-10" style={{ background: `linear-gradient(135deg, ${bowlingColors.primary}33 0%, ${battingColors.primary}33 100%)` }} />
-
-        <div className="grid grid-cols-3 gap-0 relative z-10">
+      <div className="card-elevated overflow-hidden relative hover-lift">
+        <div className="grid grid-cols-3 gap-0 relative">
           {/* Team 1 (bowling) */}
-          <div className="p-5 text-center relative overflow-hidden"
-               style={{ background: `linear-gradient(180deg, ${bowlingColors.primary}22 0%, ${bowlingColors.primary}11 100%)`, borderRight: '3px solid', borderColor: bowlingColors.primary }}>
-            <div className="absolute inset-0 opacity-10" style={{ background: `url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23fff' stroke-width='0.5'/%3E%3C/svg%3E")` }} />
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">BOWLING</p>
-            <p className="font-bold text-lg text-white mb-2" style={{ textShadow: `0 0 10px ${bowlingColors.primary}` }}>{bowlingTeam}</p>
+          <div className="p-5 text-center relative overflow-hidden border-r border-[var(--color-border)]" style={{ background: `linear-gradient(180deg, ${bowlingColors.primary}15 0%, ${bowlingColors.primary}08 100%)` }}>
+            <p className="text-caption font-semibold uppercase tracking-wider text-muted mb-1">Bowling</p>
+            <p className="font-bold text-lg text-primary mb-2" style={{ color: `var(--team1-primary)` }}>{bowlingTeam}</p>
             <div className="mt-2 flex justify-center">
-              <span className="text-[9px] px-2 py-0.5 rounded border-2 font-bold" style={{ background: `${bowlingColors.primary}40`, color: bowlingColors.light, borderColor: bowlingColors.primary }}>
-                FIELDING FIRST
+              <span className="text-caption px-2 py-0.5 rounded-full font-medium" style={{ background: `${bowlingColors.primary}20`, color: bowlingColors.primary }}>
+                Fielding First
               </span>
             </div>
           </div>
 
           {/* Score */}
-          <div className="p-5 text-center border-x relative" style={{ borderColor: '#003322' }}>
-            <div className="absolute inset-0 opacity-5" style={{ background: 'linear-gradient(180deg, #0088cc 0%, #00ccff 100%)' }} />
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">TARGET</p>
-            <p className="arcade-title text-2xl text-neon-cyan mb-2">{matchData.target}</p>
+          <div className="p-5 text-center border-x border-[var(--color-border)] relative">
+            <p className="text-caption font-semibold uppercase tracking-wider text-muted mb-1">Target</p>
+            <p className="text-hero font-bold text-primary mb-2">{matchData.target}</p>
             <div className="flex items-center justify-center gap-2">
-              <span className={`badge ${isChaseWon ? 'badge-green' : 'badge-red'} px-3 py-1.5 flex items-center gap-1`}>
+              <span className={`badge ${isChaseWon ? 'badge-success' : 'badge-error'} px-3 py-1.5 flex items-center gap-1`}>
                 {isChaseWon ? (
                   <>
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
-                    CHASE SUCCESS
+                    Chase Success
                   </>
                 ) : (
                   <>
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                     </svg>
-                    CHASE FAILED
+                    Chase Failed
                   </>
                 )}
               </span>
@@ -644,37 +624,35 @@ function MatchHeader({
           </div>
 
           {/* Team 2 (batting) */}
-          <div className="p-5 text-center relative overflow-hidden"
-               style={{ background: `linear-gradient(180deg, ${battingColors.primary}22 0%, ${battingColors.primary}11 100%)` }}>
-            <div className="absolute inset-0 opacity-10" style={{ background: `url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23fff' stroke-width='0.5'/%3E%3C/svg%3E")` }} />
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">BATTING</p>
-            <p className="font-bold text-lg text-white mb-2" style={{ textShadow: `0 0 10px ${battingColors.primary}` }}>{battingTeam}</p>
+          <div className="p-5 text-center relative overflow-hidden" style={{ background: `linear-gradient(180deg, ${battingColors.primary}15 0%, ${battingColors.primary}08 100%)` }}>
+            <p className="text-caption font-semibold uppercase tracking-wider text-muted mb-1">Batting</p>
+            <p className="font-bold text-lg text-primary mb-2" style={{ color: `var(--team2-primary)` }}>{battingTeam}</p>
             <div className="mt-2 flex justify-center">
-              <span className="text-[9px] px-2 py-0.5 rounded border-2 font-bold" style={{ background: `${battingColors.primary}40`, color: battingColors.light, borderColor: battingColors.primary }}>
-                CHASING
+              <span className="text-caption px-2 py-0.5 rounded-full font-medium" style={{ background: `${battingColors.primary}20`, color: battingColors.primary }}>
+                Chasing
               </span>
             </div>
           </div>
         </div>
 
         {/* Current score */}
-        <div className="px-5 py-4 border-t relative" style={{ borderColor: '#003322', background: 'linear-gradient(135deg, rgba(0,255,204,0.05) 0%, rgba(0,204,255,0.02) 100%)' }}>
+        <div className="px-5 py-4 border-t border-[var(--color-border)] bg-[var(--color-bg-hover)]">
           <div className="flex items-center justify-center gap-8 text-sm flex-wrap">
             <div className="flex items-center gap-2">
-              <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider">RUNS</span>
-              <span className="arcade-title text-xl text-neon-cyan" style={{ textShadow: '0 0 10px rgba(0,204,255,0.5)' }}>
+              <span className="text-caption font-semibold uppercase tracking-wider text-muted">Runs</span>
+              <span className="text-heading font-bold text-primary">
                 {matchData.balls.reduce((sum, b) => sum + b.total_runs, 0)}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider">WICKETS</span>
-              <span className="arcade-title text-xl text-neon-magenta" style={{ textShadow: '0 0 10px rgba(255,0,102,0.5)' }}>
+              <span className="text-caption font-semibold uppercase tracking-wider text-muted">Wickets</span>
+              <span className="text-heading font-bold text-error">
                 {matchData.balls.filter(b => b.wicket).length}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-gray-400 text-[10px] font-bold uppercase tracking-wider">BALLS</span>
-              <span className="arcade-title text-xl text-neon-yellow" style={{ textShadow: '0 0 10px rgba(255,204,0,0.5)' }}>
+              <span className="text-caption font-semibold uppercase tracking-wider text-muted">Balls</span>
+              <span className="text-heading font-bold text-warning">
                 {matchData.balls.filter(b => b.outcome !== 'wide' && b.outcome !== 'noball').length}
               </span>
             </div>

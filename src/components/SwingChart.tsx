@@ -23,10 +23,10 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
   const editBallX = xScale(edit.ballIndex)
 
   return (
-    <div className="card p-4 hover-lift animate-fade-in-up" style={{ borderColor: '#003322' }}>
-      <h3 className="arcade-title text-xs mb-4 flex items-center gap-2">
-        <span className="badge badge-cyan px-2 py-1">TIMELINE</span>
-        WIN PROBABILITY SWING TIMELINE
+    <div className="card-elevated p-4 hover-lift animate-fade-in-up chart-container">
+      <h3 className="text-subheading font-bold text-primary mb-4 flex items-center gap-2">
+        <span className="badge-primary px-2 py-1">Timeline</span>
+        Win Probability Swing Timeline
       </h3>
 
       <div className="relative" style={{ width: '100%', height: `${height}px` }}>
@@ -35,23 +35,17 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
           <desc id="swing-chart-desc">Chart showing baseline and counterfactual win probability over the course of the innings. The edit point is marked with a dashed amber line at ball {edit.ballIndex + 1}. The maximum swing of {(maxSwingPoint?.swing * 100 || 0).toFixed(1)}pp occurs at ball {maxSwingPoint?.ball || 0}.</desc>
           <defs>
             <linearGradient id="baselineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#00ccff" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#00ccff" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.05" />
             </linearGradient>
             <linearGradient id="counterfactualGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#00ff66" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#00ff66" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="var(--color-success)" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="var(--color-success)" stopOpacity="0.05" />
             </linearGradient>
-            <pattern id="scanlines" patternUnits="userSpaceOnUse" width="4" height="4">
-              <line x1="0" y1="0" x2="4" y2="0" stroke="rgba(0,0,0,0.3)" strokeWidth="1" />
-            </pattern>
           </defs>
 
-          {/* Scanlines overlay */}
-          <rect x="0" y="0" width={width} height={height} fill="url(#scanlines)" pointerEvents="none" />
-
           {/* Grid lines */}
-          <g stroke="#003322" strokeWidth="0.5" aria-hidden="true">
+          <g stroke="var(--color-border)" strokeWidth="0.5" aria-hidden="true">
             {[0.2, 0.4, 0.6, 0.8].map(p => (
               <line
                 key={p}
@@ -82,7 +76,7 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
               `L ${width - margin.right} ${height - margin.bottom} Z`
             ].join(' ')}
             fill="url(#baselineGradient)"
-            stroke="#00ccff"
+            stroke="var(--color-primary)"
             strokeWidth="2"
             fillOpacity={0.3}
           />
@@ -97,7 +91,7 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
               `L ${width - margin.right} ${height - margin.bottom} Z`
             ].join(' ')}
             fill="url(#counterfactualGradient)"
-            stroke="#00ff66"
+            stroke="var(--color-success)"
             strokeWidth="2"
             fillOpacity={0.3}
           />
@@ -107,12 +101,11 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
             d={swingPoints.map((p, i) =>
               `${i === 0 ? 'M' : 'L'} ${xScale(p.ball)} ${yScale(p.baseline)}`
             ).join(' ')}
-            stroke="#00ccff"
+            stroke="var(--color-primary)"
             strokeWidth="3"
             fill="none"
             strokeLinecap="round"
             strokeLinejoin="round"
-            filter="url(#glow)"
           />
 
           {/* Counterfactual line */}
@@ -120,12 +113,11 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
             d={swingPoints.map((p, i) =>
               `${i === 0 ? 'M' : 'L'} ${xScale(p.ball)} ${yScale(p.counterfactual)}`
             ).join(' ')}
-            stroke="#00ff66"
+            stroke="var(--color-success)"
             strokeWidth="3"
             fill="none"
             strokeLinecap="round"
             strokeLinejoin="round"
-            filter="url(#glow)"
           />
 
           {/* Edit marker line */}
@@ -134,7 +126,7 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
             x2={editBallX}
             y1={margin.top}
             y2={height - margin.bottom}
-            stroke="#ffcc00"
+            stroke="var(--color-warning)"
             strokeWidth="2"
             strokeDasharray="8,4"
           />
@@ -145,11 +137,11 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
             y={margin.top - 5}
             textAnchor="middle"
             fontSize="10"
-            fill="#ffcc00"
+            fill="var(--color-warning)"
             fontWeight="bold"
-            fontFamily='"Press Start 2P", cursive'
+            fontFamily="var(--font-mono)"
           >
-            EDIT: BALL {edit.ballIndex + 1}
+            Edit: Ball {edit.ballIndex + 1}
           </text>
 
           {/* Max swing marker */}
@@ -160,20 +152,20 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
                 cy={yScale(maxSwingPoint.counterfactual)}
                 r={10}
                 fill="none"
-                stroke="#ff0066"
+                stroke="var(--color-error)"
                 strokeWidth="3"
-                className="swing-marker animate-pixel-pulse"
+                className="animate-pulse"
               />
               <text
                 x={xScale(maxSwingPoint.ball)}
                 y={yScale(maxSwingPoint.counterfactual) - 18}
                 textAnchor="middle"
                 fontSize="9"
-                fill="#ff0066"
+                fill="var(--color-error)"
                 fontWeight="bold"
-                fontFamily='"Press Start 2P", cursive'
+                fontFamily="var(--font-mono)"
               >
-                MAX SWING: {(maxSwingPoint.swing * 100).toFixed(1)}PP
+                Max Swing: {(maxSwingPoint.swing * 100).toFixed(1)}pp
               </text>
             </g>
           )}
@@ -184,69 +176,69 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
             y={height - 5}
             textAnchor="middle"
             fontSize="9"
-            fill="#666666"
-            fontFamily='"VT323", monospace'
+            fill="var(--color-muted)"
+            fontFamily="var(--font-mono)"
           >
-            LEGAL BALLS
+            Legal Balls
           </text>
           <text
             x={15}
             y={height / 2}
             textAnchor="middle"
             fontSize="9"
-            fill="#666666"
-            fontFamily='"VT323", monospace'
+            fill="var(--color-muted)"
+            fontFamily="var(--font-mono)"
             transform={`rotate(-90, 15, ${height / 2})`}
           >
-            WIN PROBABILITY
+            Win Probability
           </text>
         </svg>
 
         {/* X-axis labels */}
-        <div className="flex justify-between px-2 text-[9px] text-gray-500 font-mono mt-2 uppercase tracking-wider">
-          <span>START</span>
-          <span>6 OVERS</span>
-          <span>10 OVERS</span>
-          <span>15 OVERS</span>
-          <span>END</span>
+        <div className="flex justify-between px-2 text-caption text-muted font-mono mt-2">
+          <span>Start</span>
+          <span>6 Overs</span>
+          <span>10 Overs</span>
+          <span>15 Overs</span>
+          <span>End</span>
         </div>
 
         {/* Legend */}
         <div className="flex items-center justify-center gap-6 mt-4 text-sm flex-wrap">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-4 rounded" style={{ background: 'linear-gradient(135deg, #00ccff, #0088ff)' }} />
-            <span className="text-gray-400 font-mono uppercase tracking-wider">BASELINE</span>
+            <div className="w-8 h-4 rounded" style={{ background: 'var(--gradient-primary)' }} />
+            <span className="text-muted">Baseline</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-4 rounded" style={{ background: 'linear-gradient(135deg, #00ff66, #00cc44)' }} />
-            <span className="text-gray-400 font-mono uppercase tracking-wider">COUNTERFACTUAL</span>
+            <div className="w-8 h-4 rounded" style={{ background: 'var(--gradient-success)' }} />
+            <span className="text-muted">Counterfactual</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-0 border-t-2 border-dashed" style={{ borderColor: '#ffcc00' }} />
-            <span className="text-gray-400 font-mono uppercase tracking-wider">EDIT POINT</span>
+            <div className="w-8 h-0 border-t-2 border-dashed" style={{ borderColor: 'var(--color-warning)' }} />
+            <span className="text-muted">Edit Point</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded border-2" style={{ borderColor: '#ff0066', background: 'transparent' }} />
-            <span className="text-gray-400 font-mono uppercase tracking-wider">MAX SWING</span>
+            <div className="w-3 h-3 rounded-full border-2" style={{ borderColor: 'var(--color-error)', background: 'transparent' }} />
+            <span className="text-muted">Max Swing</span>
           </div>
         </div>
       </div>
 
       {/* Key Moments */}
       <div className="mt-6 animate-fade-in-up">
-        <h4 className="font-bold text-white text-xs mb-3 uppercase tracking-wider">KEY MOMENTS</h4>
+        <h4 className="font-semibold text-primary text-sm mb-3">Key Moments</h4>
         <div className="space-y-2">
           <MomentRow
             ball={edit.ballIndex + 1}
-            label="YOUR EDIT"
+            label="Your Edit"
             description={getEditDescription(edit)}
-            color="amber"
+            color="warning"
           />
           <MomentRow
             ball={maxSwingPoint?.ball || 0}
-            label="MAX SWING"
-            description={`SWING OF ${(maxSwingPoint?.swing * 100 || 0).toFixed(1)}PP AT BALL ${maxSwingPoint?.ball || 0}`}
-            color="red"
+            label="Max Swing"
+            description={`Swing of ${(maxSwingPoint?.swing * 100 || 0).toFixed(1)}pp at ball ${maxSwingPoint?.ball || 0}`}
+            color="error"
           />
         </div>
       </div>
@@ -257,15 +249,15 @@ export function SwingChart({ swingPoints, edit }: SwingChartProps) {
 function getEditDescription(edit: Edit): string {
   switch (edit.type) {
     case 'change_ball':
-      return `CHANGED OUTCOME TO ${edit.newOutcome?.toUpperCase()}`
+      return `Changed outcome to ${edit.newOutcome?.toUpperCase()}`
     case 'reprieve':
-      return 'TURNED WICKET INTO DOT BALL'
+      return 'Turned wicket into dot ball'
     case 'add_wicket':
-      return 'ADDED WICKET'
+      return 'Added wicket'
     case 'swap_player':
-      return 'SWAPPED BATTER'
+      return 'Swapped batter'
     default:
-      return 'UNKNOWN EDIT'
+      return 'Unknown edit'
   }
 }
 
@@ -273,25 +265,24 @@ interface MomentRowProps {
   ball: number
   label: string
   description: string
-  color: 'amber' | 'red' | 'green' | 'blue'
+  color: 'warning' | 'error' | 'success' | 'info'
 }
 
 function MomentRow({ ball, label, description, color }: MomentRowProps) {
   const colors = {
-    amber: { bg: 'rgba(255,204,0,0.1)', text: '#ffcc00', border: 'rgba(255,204,0,0.3)' },
-    red: { bg: 'rgba(255,0,102,0.1)', text: '#ff0066', border: 'rgba(255,0,102,0.3)' },
-    green: { bg: 'rgba(0,255,102,0.1)', text: '#00ff66', border: 'rgba(0,255,102,0.3)' },
-    blue: { bg: 'rgba(0,204,255,0.1)', text: '#00ccff', border: 'rgba(0,204,255,0.3)' },
+    warning: { bg: 'var(--color-warning-light)', text: 'var(--color-warning)', border: 'var(--color-warning)' },
+    error: { bg: 'var(--color-error-light)', text: 'var(--color-error)', border: 'var(--color-error)' },
+    success: { bg: 'var(--color-success-light)', text: 'var(--color-success)', border: 'var(--color-success)' },
+    info: { bg: 'var(--color-info-light)', text: 'var(--color-info)', border: 'var(--color-info)' },
   }
 
   const c = colors[color]
 
   return (
-    <div className="flex items-center gap-3 p-3 rounded border-3 hover-lift animate-fade-in-up"
-         style={{ background: c.bg, borderColor: c.border }}>
+    <div className="card p-3 hover-lift animate-fade-in-up border-l-4" style={{ background: c.bg, borderColor: c.border }}>
       <div className="w-20 flex-shrink-0">
-        <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">BALL {ball}</span>
-        <span className="font-bold text-white text-sm uppercase tracking-wider">{label}</span>
+        <span className="text-caption font-semibold text-muted">Ball {ball}</span>
+        <span className="font-semibold text-primary text-sm">{label}</span>
       </div>
       <div className="flex-1 text-sm font-mono" style={{ color: c.text }}>{description}</div>
     </div>
