@@ -124,10 +124,7 @@ export function Home({ onMatchSelect }: HomeProps) {
             </a>{' '}
             under their open data licence.
           </p>
-
-          <p>
-            Simulations use historical data and are estimates, not predictions.
-          </p>
+          <p>Made by Sahil Sawant @2026</p>
         </footer>
       </main>
 

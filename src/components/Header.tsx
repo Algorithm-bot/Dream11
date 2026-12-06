@@ -2,11 +2,10 @@
 import { ReactNode } from 'react'
 
 interface HeaderProps {
-  onHomeClick: () => void
   children?: ReactNode
 }
 
-export function Header({ onHomeClick, children }: HeaderProps) {
+export function Header({ children }: HeaderProps) {
   return (
     <header className="w-full bg-transparent">
       <div className="container-main relative z-10">

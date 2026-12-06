@@ -125,7 +125,7 @@ export function HowItWorks({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
-      <Header onHomeClick={onBack} />
+      <Header />
 
       <main className="container-main py-8 max-w-4xl relative z-10">
         <div className="mb-8 animate-fade-in-down">

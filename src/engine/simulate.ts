@@ -25,11 +25,46 @@ import {
 } from './model';
 
 // ─── Constants ───────────────────────────────────────────────────────────
-const MAX_OVERS = 20;
-const MAX_LEGAL_BALLS = 120;
+const DEFAULT_MAX_OVERS = 20;
+const BALLS_PER_OVER = 6;
 const MAX_WICKETS = 10;
 const MAX_BOWLER_OVERS = 4;
 const FREE_HIT_RUNOUT_RATE = 0.02;
+
+// ─── Helper: Detect Scheduled Innings Overs (Handles DLS / Rain-Reduced) ─
+function getScheduledOvers(
+  ballLog: BallState[],
+  matchData: FullSimOptions['matchData']
+): number {
+  const explicitOvers =
+    (matchData as { overs?: number; scheduledOvers?: number; maxOvers?: number }).scheduledOvers ??
+    (matchData as { overs?: number; scheduledOvers?: number; maxOvers?: number }).maxOvers ??
+    (matchData as { overs?: number; scheduledOvers?: number; maxOvers?: number }).overs;
+
+  if (typeof explicitOvers === 'number' && explicitOvers > 0 && explicitOvers <= DEFAULT_MAX_OVERS) {
+    return explicitOvers;
+  }
+
+  if (ballLog.length === 0) {
+    return DEFAULT_MAX_OVERS;
+  }
+
+  const legalBallsBowled = ballLog.filter(b => isLegalBall(b.outcome)).length;
+  const actualWickets = ballLog.filter(b => b.wicket).length;
+
+  // If the innings ended on an exact multiple of 6 legal balls (e.g., 90 balls = 15.0 overs)
+  // before 120 balls and wasn't an all-out, it was a rain-reduced (DLS) innings.
+  if (
+    legalBallsBowled > 0 &&
+    legalBallsBowled < DEFAULT_MAX_OVERS * BALLS_PER_OVER &&
+    legalBallsBowled % BALLS_PER_OVER === 0 &&
+    actualWickets < MAX_WICKETS
+  ) {
+    return legalBallsBowled / BALLS_PER_OVER;
+  }
+
+  return DEFAULT_MAX_OVERS;
+}
 
 // ─── Initial Innings State ──────────────────────────────────────────────
 export function createInitialInningsState(
@@ -37,8 +72,11 @@ export function createInitialInningsState(
   bowlingTeam: string,
   target: number,
   battingOrder: string[],
-  bowlingOrder: Record<number, string> // over -> bowler
+  bowlingOrder: Record<number, string>, // over -> bowler
+  maxOvers: number = DEFAULT_MAX_OVERS
 ): InningsState {
+  const maxLegalBalls = maxOvers * BALLS_PER_OVER;
+
   // First two batters
   const striker = battingOrder[0];
   const nonStriker = battingOrder[1];
@@ -66,8 +104,8 @@ export function createInitialInningsState(
     isChaseOver: false,
     result: 'in_progress',
     runsToWin: target,
-    ballsRemaining: MAX_LEGAL_BALLS,
-    rrr: (target / 20) * 6, // initial RRR
+    ballsRemaining: maxLegalBalls,
+    rrr: (target / maxOvers) * BALLS_PER_OVER, // initial RRR
     crr: 0,
     pressureBucket: 0,
   };
@@ -81,16 +119,18 @@ export function selectNextBowler(
   playerRates: Map<string, PlayerRates>,
   playerIds: Record<string, string>,
   matchSeason: string | number,
-  prng: Mulberry32
+  prng: Mulberry32,
+  maxOvers: number = DEFAULT_MAX_OVERS
 ): string {
   const nextOver = state.over + 1;
+  const maxBowlerOvers = Math.min(MAX_BOWLER_OVERS, Math.ceil(maxOvers / 5));
 
   // Try real bowling order first
   if (bowlingOrder[nextOver]) {
     const realBowler = bowlingOrder[nextOver];
-    // Check if legal (not consecutive, under 4 overs)
+    // Check if legal (not consecutive, under bowler over limit)
     const bowlerOversCount = state.bowlerOvers[realBowler] || 0;
-    if (realBowler !== state.lastBowler && bowlerOversCount < MAX_BOWLER_OVERS) {
+    if (realBowler !== state.lastBowler && bowlerOversCount < maxBowlerOvers) {
       return realBowler;
     }
   }
@@ -98,12 +138,12 @@ export function selectNextBowler(
   // Heuristic: choose from available bowlers
   const candidates = availableBowlers.filter(b => {
     const overs = state.bowlerOvers[b] || 0;
-    return overs < MAX_BOWLER_OVERS && b !== state.lastBowler;
+    return overs < maxBowlerOvers && b !== state.lastBowler;
   });
 
   if (candidates.length === 0) {
-    // Emergency: anyone who hasn't bowled 4 overs
-    const fallback = availableBowlers.filter(b => (state.bowlerOvers[b] || 0) < MAX_BOWLER_OVERS);
+    // Emergency: anyone who hasn't hit the bowler over cap
+    const fallback = availableBowlers.filter(b => (state.bowlerOvers[b] || 0) < maxBowlerOvers);
     if (fallback.length > 0) return prng.choose(fallback);
     // Last resort: anyone
     return prng.choose(availableBowlers);
@@ -184,8 +224,10 @@ export function processBall(
   playerRates: Map<string, PlayerRates>,
   playerIds: Record<string, string>,
   matchSeason: string | number,
-  prng: Mulberry32
+  prng: Mulberry32,
+  maxOvers: number = DEFAULT_MAX_OVERS
 ): BallResult {
+  const maxLegalBalls = maxOvers * BALLS_PER_OVER;
   const newState = { ...state };
   let wicket = false;
   let wicketKind: string | undefined;
@@ -245,9 +287,9 @@ export function processBall(
     newState.ballInOver += 1;
   }
 
-  newState.ballsRemaining = MAX_LEGAL_BALLS - newState.legalBalls;
+  newState.ballsRemaining = Math.max(0, maxLegalBalls - newState.legalBalls);
 
-  if (newState.legalBalls >= MAX_LEGAL_BALLS) {
+  if (newState.legalBalls >= maxLegalBalls) {
     newState.isChaseOver = true;
     newState.result = newState.runs >= newState.target ? 'win' : 'lose';
     return {
@@ -259,7 +301,7 @@ export function processBall(
   }
 
   // Handle over completion
-  if (newState.ballInOver >= 6) {
+  if (newState.ballInOver >= BALLS_PER_OVER) {
     newState.over += 1;
     newState.ballInOver = 0;
 
@@ -269,11 +311,11 @@ export function processBall(
     newState.nonStriker = temp;
 
     // Select next bowler
-    if (!newState.isChaseOver && newState.over <= MAX_OVERS) {
+    if (!newState.isChaseOver && newState.over <= maxOvers) {
       newState.lastBowler = newState.bowler;
       newState.bowler = selectNextBowler(
         newState, bowlingOrder, availableBowlers,
-        playerRates, playerIds, matchSeason, prng
+        playerRates, playerIds, matchSeason, prng, maxOvers
       );
       newState.bowlerOvers[newState.bowler] = (newState.bowlerOvers[newState.bowler] || 0) + 1;
     }
@@ -288,9 +330,9 @@ export function processBall(
 
   // Update RRR and CRR
   if (newState.legalBalls > 0) {
-    newState.crr = (newState.runs / newState.legalBalls) * 6;
+    newState.crr = (newState.runs / newState.legalBalls) * BALLS_PER_OVER;
     if (newState.ballsRemaining > 0) {
-      newState.rrr = (newState.runsToWin / newState.ballsRemaining) * 6;
+      newState.rrr = (newState.runsToWin / newState.ballsRemaining) * BALLS_PER_OVER;
     }
   }
 
@@ -349,6 +391,7 @@ export interface SimulateRemainderOptions {
   pressureAdjustment: PressureAdjustment;
   matchSeason: string | number;
   seed: number;
+  maxOvers?: number; // scheduled overs for this chase (20 for standard, e.g. 15 for DLS)
   prefixBalls?: BallState[]; // fixed historical balls strictly BEFORE the first edit
   edits?: Edit[]; // counterfactual edits to apply during simulation
 }
@@ -367,6 +410,7 @@ export function simulateRemainder(
     pressureAdjustment,
     matchSeason,
     seed,
+    maxOvers = DEFAULT_MAX_OVERS,
     prefixBalls = [],
     edits = [],
   } = options;
@@ -393,7 +437,8 @@ export function simulateRemainder(
       playerRates,
       playerIds,
       matchSeason,
-      prng
+      prng,
+      maxOvers
     );
 
     state = result.state;
@@ -410,7 +455,7 @@ export function simulateRemainder(
   }
 
   // 2. Simulate remainder from the earliest edit point onward, enforcing ALL edits at their (over, ball)
-  while (!state.isChaseOver && state.over <= MAX_OVERS && state.wickets < MAX_WICKETS) {
+  while (!state.isChaseOver && state.over <= maxOvers && state.wickets < MAX_WICKETS) {
     const currentBallNum = state.ballInOver + 1;
     const ballKey = `${state.over}.${currentBallNum}`;
 
@@ -531,7 +576,8 @@ export function simulateRemainder(
       playerRates,
       playerIds,
       matchSeason,
-      prng
+      prng,
+      maxOvers
     );
 
     state = result.state;
@@ -553,13 +599,59 @@ export function simulateRemainder(
 export function simulateMatch(options: FullSimOptions): SimResult {
   const { matchData, leagueRates, playerRates, pressureAdjustment, config, edit, edits, onProgress } = options;
   const { target, battingTeam, bowlingTeam, battingOrder, bowlingOrder, availableBowlers, playerIds, ballLog, season } = matchData;
-  const iterations = config.iterations ?? (config as any).nSims ?? 5000;
+  const iterations = config.iterations ?? (config as { nSims?: number }).nSims ?? 5000;
   const seed = config.seed ?? 12345;
+  const maxOvers = getScheduledOvers(ballLog, matchData);
 
   // Combine single edit (deprecated) and multiple edits
   const allEdits: Edit[] = [];
   if (edit) allEdits.push(edit);
   if (edits) allEdits.push(...edits);
+
+  // Normalize edit (over, ball) coordinates so 0-indexed overs and delivery numbers
+  // > 6 (from wides/no-balls in that over) align with legal ball slots (1..6)
+  const isZeroIndexedOver = ballLog.length > 0 && ballLog[0].over === 0;
+
+  const normalizedEdits: Edit[] = allEdits.map(e => {
+    if (e.type === 'change_ball' || e.type === 'reprieve' || e.type === 'add_wicket') {
+      const overBalls = ballLog.filter((b: BallState) => b.over === e.over);
+      const targetIdx = overBalls.findIndex((b: BallState) => b.ball === e.ball);
+      const legalCountUpToTarget =
+        targetIdx !== -1
+          ? overBalls.slice(0, targetIdx + 1).filter((b: BallState) => isLegalBall(b.outcome)).length
+          : Math.min(BALLS_PER_OVER, e.ball);
+
+      return {
+        ...e,
+        over: isZeroIndexedOver ? e.over + 1 : e.over,
+        ball: Math.max(1, Math.min(BALLS_PER_OVER, legalCountUpToTarget)),
+      };
+    }
+    if (
+      e.type === 'swap_player' &&
+      e.fromBall &&
+      typeof e.fromBall === 'object' &&
+      'over' in e.fromBall &&
+      'ball' in e.fromBall
+    ) {
+      const fb = e.fromBall as { over: number; ball: number };
+      const overBalls = ballLog.filter((b: BallState) => b.over === fb.over);
+      const targetIdx = overBalls.findIndex((b: BallState) => b.ball === fb.ball);
+      const legalCountUpToTarget =
+        targetIdx !== -1
+          ? overBalls.slice(0, targetIdx + 1).filter((b: BallState) => isLegalBall(b.outcome)).length
+          : Math.min(BALLS_PER_OVER, fb.ball);
+
+      return {
+        ...e,
+        fromBall: {
+          over: isZeroIndexedOver ? fb.over + 1 : fb.over,
+          ball: Math.max(1, Math.min(BALLS_PER_OVER, legalCountUpToTarget)),
+        },
+      };
+    }
+    return e;
+  });
 
   // Find the earliest ball affected by any edit so baseline and counterfactual
   // diverge at the exact same historical point
@@ -588,7 +680,12 @@ export function simulateMatch(options: FullSimOptions): SimResult {
 
   // Create initial state (from start of innings)
   const initialState = createInitialInningsState(
-    battingTeam, bowlingTeam, target, battingOrder, bowlingOrder
+    battingTeam,
+    bowlingTeam,
+    target,
+    battingOrder,
+    bowlingOrder,
+    maxOvers
   );
 
   // Apply all swap_player edits that are at start
@@ -596,7 +693,7 @@ export function simulateMatch(options: FullSimOptions): SimResult {
   const editedAvailableBowlers = [...availableBowlers];
   const editedBowlingOrder = { ...bowlingOrder };
 
-  for (const e of allEdits) {
+  for (const e of normalizedEdits) {
     if (e.type === 'swap_player' && e.fromBall === 'start') {
       if (e.role === 'bat') {
         const idx = editedBattingOrder.findIndex(name => playerIds[name] === e.outPlayerId);
@@ -630,6 +727,7 @@ export function simulateMatch(options: FullSimOptions): SimResult {
     pressureAdjustment,
     matchSeason: season,
     seed,
+    maxOvers,
     prefixBalls,
     edits: [],
     iterations,
@@ -638,7 +736,7 @@ export function simulateMatch(options: FullSimOptions): SimResult {
     },
   });
 
-  // Then run edited simulation with SAME seed (common random numbers) and ALL edits
+  // Then run edited simulation with SAME seed (common random numbers) and ALL normalized edits
   const editedResult = runSimulation({
     initialState,
     battingOrder: editedBattingOrder,
@@ -650,8 +748,9 @@ export function simulateMatch(options: FullSimOptions): SimResult {
     pressureAdjustment,
     matchSeason: season,
     seed,
+    maxOvers,
     prefixBalls,
-    edits: allEdits,
+    edits: normalizedEdits,
     iterations,
     onProgress: (completed, total, wins) => {
       onProgress?.({ completed, total, baselineWins: baseResult.wins, editedWins: wins });
@@ -716,12 +815,13 @@ function runSimulation(options: {
   pressureAdjustment: PressureAdjustment;
   matchSeason: string | number;
   seed: number;
+  maxOvers: number;
   prefixBalls: BallState[];
   edits: Edit[];
   iterations: number;
   onProgress?: (completed: number, total: number, wins: number) => void;
 }): SingleSimResult {
-  const { iterations, seed, prefixBalls, edits, onProgress, ...simOpts } = options;
+  const { iterations, seed, maxOvers, prefixBalls, edits, onProgress, ...simOpts } = options;
   let wins = 0;
   const scores: number[] = [];
   const wicketDist: Record<number, number> = {};
@@ -733,6 +833,7 @@ function runSimulation(options: {
     const result = simulateRemainder({
       ...simOpts,
       seed: iterSeed,
+      maxOvers,
       prefixBalls,
       edits,
     });
