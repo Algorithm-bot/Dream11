@@ -5,7 +5,6 @@ import { RewriteSheet } from '../components/RewriteSheet';
 import { SwapPlayerSheet } from '../components/SwapPlayerSheet';
 import { RunAnimation } from '../components/RunAnimation';
 import { ResultCard } from '../components/ResultCard';
-import { WelcomeOverlay, useWelcomeOverlay } from '../components/WelcomeOverlay';
 import { loadMatchData, loadLeagueRates, loadPlayersData } from '../lib/data';
 import { getTeamColors, generateTeamCSSVars } from '../lib/teamColors';
 import { formatDate } from '../lib/format';
@@ -36,9 +35,6 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
   const [playerRates, setPlayerRates] = useState<Map<string, any>>(new Map());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Welcome overlay
-  const { showWelcome, dismiss, dismissForever } = useWelcomeOverlay();
 
   // UI State
   const [selectedBallIndex, setSelectedBallIndex] = useState<number | null>(null);
@@ -547,13 +543,6 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
           onCancel={() => { setShowSwapSheet(false); setSelectedBallIndex(null); }}
         />
       )}
-
-      {/* Welcome Overlay for first-time users */}
-      <WelcomeOverlay
-        isOpen={showWelcome}
-        onClose={dismiss}
-        onDontShowAgain={dismissForever}
-      />
     </div>
   );
 }
