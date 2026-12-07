@@ -1,6 +1,6 @@
 /**
- * Web Worker for running Monte Carlo simulations off the main thread.
- * Communicates via postMessage.
+- Web Worker for running Monte Carlo simulations off the main thread.
+- Communicates via postMessage.
  */
 
 import { simulateMatch, FullSimOptions } from '../engine/simulate';
@@ -50,7 +50,7 @@ interface UIPlayerSeasonMap {
     powerplay: UIPlayerPhaseData;
     middle: UIPlayerPhaseData;
     death: UIPlayerPhaseData;
-  }
+  };
 }
 
 interface UIPlayerData {
@@ -87,7 +87,6 @@ function transformLeagueRates(uiRates: UILegueRates): LeagueRates {
 function transformPlayerRates(uiRates: SerializedPlayerRates): Map<string, PlayerRates> {
   const engineRates = new Map<string, PlayerRates>();
 
-  // Default empty phase data
   const emptyPhase = {
     bat: { counts: {} as Record<string, number>, ballsFaced: 0, ballsBowled: 0 },
     bowl: { counts: {} as Record<string, number>, ballsFaced: 0, ballsBowled: 0 },
@@ -130,13 +129,22 @@ function transformPlayerRates(uiRates: SerializedPlayerRates): Map<string, Playe
   return engineRates;
 }
 
-// UI-expected result format (separate baseline/counterfactual with winProb)
+// UI-expected result format (separate baseline/counterfactual with full distribution fields)
 interface UISimResult {
   winProb: number;
-  runsDist: number[];
-  wicketsDist: number[];
-  ballsDist: number[];
+  baselineWinPct?: number;
+  editedWinPct?: number;
   rawWinProb?: number;
+  runsDist: Record<number, number> | number[];
+  wicketsDist: Record<number, number> | number[];
+  ballsDist: number[];
+  finalScoreDistribution?: Record<number, number>;
+  outcomeDistribution?: {
+    winByWickets: Record<number, number>;
+    loseByRuns: Record<string, number>;
+  };
+  expectedFinalScore?: number;
+  sampleTrajectories?: number[][];
 }
 
 interface CombinedResult {
@@ -161,13 +169,9 @@ ctx.onmessage = (event: MessageEvent<SimRequest>) => {
   if (type !== 'simulate') return;
 
   try {
-    // Deserialize and transform player rates from UI format to engine format
     const playerRatesMap = transformPlayerRates(payload.playerRates);
     const leagueRates = transformLeagueRates(payload.leagueRates);
 
-    // Run simulation with progress callback
-    // Engine's simulateMatch runs BOTH baseline and edited internally (common random numbers)
-    // Combine single edit (deprecated) and multiple edits
     const allEdits: Edit[] = [];
     if (payload.edit) allEdits.push(payload.edit);
     if (payload.edits) allEdits.push(...payload.edits);
@@ -184,27 +188,41 @@ ctx.onmessage = (event: MessageEvent<SimRequest>) => {
       },
     });
 
-    // Transform engine result to UI format
-    // Engine returns: { baselineWinPct, editedWinPct, deltaPct, ... }
-    // UI expects separate baseline/counterfactual with winProb (0-1 range)
+    const raw = engineResult as any;
+
+    // Fallback to counterfactual distributions if baseline-specific ones aren't present yet
+    const baseScoreDist = raw.baselineScoreDistribution ?? raw.finalScoreDistribution ?? {};
+    const baseOutcomeDist = raw.baselineOutcomeDistribution ?? raw.outcomeDistribution ?? {
+      winByWickets: {},
+      loseByRuns: {},
+    };
+
     const baseline: UISimResult = {
       winProb: engineResult.baselineWinPct / 100,
-      runsDist: [], // Engine uses different distribution format
-      wicketsDist: [],
-      ballsDist: [],
+      baselineWinPct: engineResult.baselineWinPct,
       rawWinProb: engineResult.baselineWinPct / 100,
+      runsDist: baseScoreDist,
+      wicketsDist: baseOutcomeDist.winByWickets ?? {},
+      ballsDist: [],
+      finalScoreDistribution: baseScoreDist,
+      outcomeDistribution: baseOutcomeDist,
+      expectedFinalScore: raw.baselineExpectedScore ?? raw.expectedFinalScore,
+      sampleTrajectories: raw.baselineTrajectories ?? engineResult.sampleTrajectories,
     };
 
     const counterfactual: UISimResult = {
       winProb: engineResult.editedWinPct / 100,
-      runsDist: [],
-      wicketsDist: [],
-      ballsDist: [],
+      editedWinPct: engineResult.editedWinPct,
       rawWinProb: engineResult.editedWinPct / 100,
+      runsDist: engineResult.finalScoreDistribution ?? {},
+      wicketsDist: engineResult.outcomeDistribution?.winByWickets ?? {},
+      ballsDist: [],
+      finalScoreDistribution: engineResult.finalScoreDistribution,
+      outcomeDistribution: engineResult.outcomeDistribution,
+      expectedFinalScore: engineResult.expectedFinalScore,
+      sampleTrajectories: engineResult.sampleTrajectories,
     };
 
-    // Send counterfactual result (UI compares against baseline from ref)
-    // We send both so UI can calculate swing properly
     ctx.postMessage({
       type: 'result',
       payload: {
@@ -213,7 +231,7 @@ ctx.onmessage = (event: MessageEvent<SimRequest>) => {
         deltaPct: engineResult.deltaPct,
         confidenceInterval: engineResult.confidenceInterval,
         sampleTrajectories: engineResult.sampleTrajectories,
-      }
+      },
     } as SimResponse);
   } catch (error) {
     ctx.postMessage({
