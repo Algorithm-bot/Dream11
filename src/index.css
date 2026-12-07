@@ -248,7 +248,17 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-
+@layer base {
+  /* Fixed 4-sided frame border touching the viewport edges */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    border: 6px solid #DF633A; /* Ink black — change thickness (e.g. 4px or 8px) or color (#DF633A) as needed */
+    pointer-events: none;      /* Lets clicks and scrolling pass right through */
+    z-index: 9999;
+  }
+}
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

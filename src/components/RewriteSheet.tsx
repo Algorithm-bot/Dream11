@@ -27,9 +27,10 @@ export function RewriteSheet({
   const bowlerName = ball?.bowler || 'Unknown';
   const battingColors = getTeamColors(matchData.team2);
 
-  // Animate in
+  // Trigger entrance animation after mount
   useEffect(() => {
-    setIsOpen(true);
+    const id = requestAnimationFrame(() => setIsOpen(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const OUTCOMES = [
@@ -54,6 +55,8 @@ export function RewriteSheet({
     const edit: any = {
       type: editType,
       ballIndex,
+      over: ball?.over,
+      ball: ball?.ball,
     };
 
     if (editType === 'change_ball') {
@@ -63,7 +66,6 @@ export function RewriteSheet({
     onSubmit(edit);
   };
 
-  // Shared active terracotta selection styling matching the site's retro cards
   const getSelectableCardStyle = (isSelected: boolean): React.CSSProperties =>
     isSelected
       ? {
@@ -81,7 +83,7 @@ export function RewriteSheet({
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-[var(--z-modal-backdrop)] transition-opacity ${
+        className={`fixed inset-0 z-[10000] transition-opacity duration-200 ${
           isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         style={{ background: 'rgba(0,0,0,0.5)' }}
@@ -89,24 +91,31 @@ export function RewriteSheet({
         aria-hidden="true"
       />
 
-      {/* Sheet - Bottom on mobile, Side on desktop */}
+      {/* Bottom sheet on mobile (inset-x-0 bottom-0), right sidebar on desktop (md:...) */}
       <div
-        className={`fixed z-[var(--z-modal)] transition-all duration-200 ease-out ${
-          isOpen
-            ? 'opacity-100 translate-y-0 translate-x-0'
-            : 'opacity-0 translate-y-full translate-x-full'
-        } md:translate-y-0 md:right-0 md:top-0 md:h-full md:w-96 max-w-full`}
+        className={`fixed inset-x-0 bottom-0 z-[10001] w-full transition-all duration-200 ease-out
+          md:inset-x-auto md:top-0 md:right-0 md:bottom-0 md:w-96 md:max-w-full
+          ${
+            isOpen
+              ? 'opacity-100 translate-y-0 md:translate-x-0'
+              : 'opacity-0 translate-y-full md:translate-y-0 md:translate-x-full'
+          }`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="rewrite-sheet-title"
       >
-        <div className="side-drawer flex flex-col max-h-[90vh] md:max-h-full">
+        <div className="side-drawer w-full h-full max-h-[85dvh] md:max-h-full flex flex-col bg-[#FFFDF9] border-t-2 md:border-t-0 md:border-l-2 border-[#1F1E1C] shadow-2xl">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-[var(--color-border)] sticky top-0 z-10 bg-[var(--color-bg-card)]">
+          <div className="flex items-center justify-between p-4 border-b border-[var(--color-border)] shrink-0 bg-[#FFFDF9]">
             <h2 id="rewrite-sheet-title" className="text-heading font-bold">
               Rewrite Moment
             </h2>
-            <button onClick={onCancel} className="btn-ghost p-2" aria-label="Close">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="btn-ghost p-2"
+              aria-label="Close"
+            >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
@@ -118,8 +127,8 @@ export function RewriteSheet({
             </button>
           </div>
 
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-6">
+          {/* Scrollable Body */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-5">
             {/* Ball Context */}
             {ball && (
               <div
@@ -140,7 +149,7 @@ export function RewriteSheet({
                     <p className="font-semibold text-primary text-sm">{batterName}</p>
                   </div>
                   <div
-                    className="w-10 h-10 rounded-[4px] flex items-center justify-center text-white font-bold text-sm"
+                    className="w-10 h-10 rounded-[4px] flex items-center justify-center text-white font-bold text-sm shrink-0"
                     style={{
                       background: `linear-gradient(135deg, ${battingColors.primary}, ${battingColors.secondary})`,
                     }}
@@ -166,7 +175,7 @@ export function RewriteSheet({
               <label className="block text-caption font-semibold text-muted mb-3 uppercase tracking-wider font-brand">
                 Edit Mode
               </label>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 {(
                   [
                     {
@@ -197,17 +206,17 @@ export function RewriteSheet({
                       onClick={() => onEditTypeChange(type)}
                       aria-pressed={isSelected}
                       style={getSelectableCardStyle(isSelected)}
-                      className="rounded-[2px] p-3 text-center transition-all duration-150 cursor-pointer active:translate-x-[1px] active:translate-y-[1px] hover:border-[#DF633A]"
+                      className="rounded-[2px] p-2.5 text-center transition-all duration-150 cursor-pointer active:translate-x-[1px] active:translate-y-[1px] hover:border-[#DF633A]"
                     >
-                      <div className="text-2xl mb-1">{icon}</div>
+                      <div className="text-xl mb-1">{icon}</div>
                       <div
-                        className={`font-semibold text-sm ${
+                        className={`font-semibold text-xs sm:text-sm ${
                           isSelected ? 'text-[#B54925]' : 'text-primary'
                         }`}
                       >
                         {label}
                       </div>
-                      <div className="text-caption text-muted mt-1">{desc}</div>
+                      <div className="text-caption text-muted mt-0.5">{desc}</div>
                     </button>
                   );
                 })}
@@ -220,7 +229,7 @@ export function RewriteSheet({
                 <label className="block text-caption font-semibold text-muted mb-2 uppercase tracking-wider font-brand">
                   New Outcome
                 </label>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-2">
                   {OUTCOMES.map(o => {
                     const isSelected = newOutcome === o.value;
                     return (
@@ -230,7 +239,7 @@ export function RewriteSheet({
                         onClick={() => setNewOutcome(o.value)}
                         aria-pressed={isSelected}
                         style={getSelectableCardStyle(isSelected)}
-                        className="rounded-[2px] p-3 text-center text-sm transition-all duration-150 font-mono cursor-pointer active:translate-x-[1px] active:translate-y-[1px] hover:border-[#DF633A]"
+                        className="rounded-[2px] p-2.5 text-center text-sm transition-all duration-150 font-mono cursor-pointer active:translate-x-[1px] active:translate-y-[1px] hover:border-[#DF633A]"
                         title={o.desc}
                       >
                         <div
@@ -318,21 +327,22 @@ export function RewriteSheet({
                 </div>
               </div>
             )}
+          </div>
 
-            {/* Submit Button */}
-            <div className="p-4 border-t border-[var(--color-border)] sticky bottom-0 animate-fade-in-up bg-[var(--color-bg-hover)]">
-              <button
-                onClick={handleSubmit}
-                disabled={!isValid()}
-                className="w-full btn-primary py-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Apply &amp; Add to List
-              </button>
-              <p className="text-caption text-muted text-center mt-2">
-                Your edit will be added to the pending changes list. Add more edits, then run
-                simulation.
-              </p>
-            </div>
+          {/* Pinned Footer Submit Button */}
+          <div className="p-4 border-t border-[var(--color-border)] shrink-0 bg-[#FFFDF9]">
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={!isValid()}
+              className="w-full btn-primary py-3 text-base sm:text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Apply &amp; Add to List
+            </button>
+            <p className="text-caption text-muted text-center mt-2">
+              Your edit will be added to the pending changes list. Add more edits, then run
+              simulation.
+            </p>
           </div>
         </div>
       </div>
