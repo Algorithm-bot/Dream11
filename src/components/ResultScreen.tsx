@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
-import { MatchSummary, SimResult, Edit } from '../types'
+import { MatchSummary, SimResult, Edit, BallData } from '../types'
 import { SwingChart } from './SwingChart'
 import { DistributionChart } from './DistributionChart'
 import { NarrativeDisplay } from './NarrativeDisplay'
 
 interface ResultScreenProps {
-  match: MatchSummary
+  match: MatchSummary & { balls?: BallData[] }
   results: {
     baseline: SimResult
     counterfactual: SimResult
@@ -13,19 +13,33 @@ interface ResultScreenProps {
     pValue: number
     matchId: string
     edit: Edit
+    edits?: Edit[]
+    confidenceInterval?: [number, number]
   }
   edit: Edit
+  edits?: Edit[]
+  balls?: BallData[]
   onNewEdit: () => void
   onBackToPicker: () => void
 }
 
-export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }: ResultScreenProps) {
+export function ResultScreen({
+  match,
+  results,
+  edit,
+  edits,
+  balls,
+  onNewEdit,
+  onBackToPicker,
+}: ResultScreenProps) {
   const [activeTab, setActiveTab] = useState<'summary' | 'distributions' | 'narrative'>('summary')
   const [swingPoints, setSwingPoints] = useState<Array<{ ball: number; baseline: number; counterfactual: number; swing: number }>>([])
 
+  const matchBalls = balls ?? match.balls
+  const allEdits = edits ?? results.edits ?? [edit]
+
   // Generate swing points for chart (simplified - in reality would come from simulation)
   useEffect(() => {
-    // Generate dummy swing points for visualization
     const points = []
     for (let i = 0; i <= 120; i += 6) {
       const baseline = results.baseline.winProb + (Math.random() - 0.5) * 0.1
@@ -73,8 +87,10 @@ export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }
 
           <div className="stat-card text-center">
             <div className="flex items-center justify-center gap-4">
-              <div className={`w-20 h-20 rounded-[4px] flex items-center justify-center hover-lift card card-elevated ${isPositiveSwing ? 'border-success' : 'border-error'}`}
-                   style={{ boxShadow: 'var(--shadow-md)' }}>
+              <div
+                className={`w-20 h-20 rounded-[4px] flex items-center justify-center hover-lift card card-elevated ${isPositiveSwing ? 'border-success' : 'border-error'}`}
+                style={{ boxShadow: 'var(--shadow-md)' }}
+              >
                 <span className={`text-3xl font-bold font-brand ${isPositiveSwing ? 'text-success' : 'text-error'}`}>
                   {isPositiveSwing ? '+' : ''}{swingPercent.toFixed(1)}PP
                 </span>
@@ -152,6 +168,8 @@ export function ResultScreen({ match, results, edit, onNewEdit, onBackToPicker }
             match={match}
             results={results}
             edit={edit}
+            edits={allEdits}
+            balls={matchBalls}
           />
         </div>
       )}

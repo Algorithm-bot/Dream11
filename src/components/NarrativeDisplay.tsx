@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { MatchSummary, SimResult, Edit } from '../types'
+import { MatchSummary, SimResult, Edit, BallData } from '../types'
 
 interface NarrativeDisplayProps {
   match: MatchSummary
@@ -10,14 +10,83 @@ interface NarrativeDisplayProps {
     pValue: number
     matchId: string
     edit: Edit
+    edits?: Edit[]
+    confidenceInterval?: [number, number]
   }
   edit: Edit
+  edits?: Edit[]
+  balls?: BallData[]
 }
 
-export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps) {
+function buildMatchContext(
+
+
+  
+  match: MatchSummary,
+  results: NarrativeDisplayProps['results'],
+  allEdits: Edit[],
+  balls?: BallData[],
+  conversationHistory?: Array<{ question: string; answer: string }>
+) {
+  const m = match as any
+  const editedBalls =
+    Array.isArray(balls) && balls.length > 0
+      ? allEdits
+          .map(e => {
+            const ed = e as any
+            const b =
+              typeof ed.ballIndex === 'number'
+                ? balls[ed.ballIndex]
+                : balls.find(item => item.over === ed.over && item.ball === ed.ball)
+            return b
+              ? {
+                  over: b.over,
+                  ball: b.ball,
+                  ballIndex: ed.ballIndex,
+                  batter: b.batter,
+                  bowler: b.bowler,
+                  originalOutcome: b.wicket ? 'wicket' : b.outcome,
+                }
+              : null
+          })
+          .filter(Boolean)
+      : undefined
+const ballsSummary =
+    Array.isArray(balls) && balls.length > 0
+      ? balls.map(
+          b =>
+            `${b.over}.${b.ball}: ${b.batter} vs ${b.bowler} -> ${
+              b.wicket ? `WICKET (${b.player_out || b.batter})` : `${b.total_runs} runs (${b.outcome})`
+            }`
+        )
+      : undefined
+  return {
+    team1: match.team1,
+    team2: match.team2,
+    target: match.target,
+    winner: match.winner,
+    season: m.season,
+    venue: m.venue,
+    actualMargin: m.margin || m.result_margin,
+    totalChaseBalls: Array.isArray(balls) ? balls.length : m.balls,
+    confidenceInterval: results.confidenceInterval,
+    editedBalls,
+    ballsSummary,
+    conversationHistory,
+  }
+}
+
+export function NarrativeDisplay({ match, results, edit, edits, balls }: NarrativeDisplayProps) {
   const [plainNarrative, setPlainNarrative] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const allEdits =
+    edits && edits.length > 0
+      ? edits
+      : results.edits && results.edits.length > 0
+        ? results.edits
+        : [edit]
 
   useEffect(() => {
     generateNarrative()
@@ -34,8 +103,10 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
           type: 'narrate',
           matchId: match.match_id,
           edit,
+          edits: allEdits,
           baseline: results.baseline,
           counterfactual: results.counterfactual,
+          matchContext: buildMatchContext(match, results, allEdits, balls),
         }),
       })
 
@@ -126,7 +197,13 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
       {/* Follow-up Questions */}
       <div className="mt-6 animate-fade-in-up">
         <h4 className="font-semibold text-primary text-sm mb-3">Ask a Follow-Up</h4>
-        <FollowUpQuestions match={match} results={results} edit={edit} />
+        <FollowUpQuestions
+          match={match}
+          results={results}
+          edit={edit}
+          allEdits={allEdits}
+          balls={balls}
+        />
       </div>
     </div>
   )
@@ -134,28 +211,30 @@ export function NarrativeDisplay({ match, results, edit }: NarrativeDisplayProps
 
 interface FollowUpQuestionsProps {
   match: MatchSummary
-  results: {
-    baseline: SimResult
-    counterfactual: SimResult
-    swing: number
-    pValue: number
-    matchId: string
-    edit: Edit
-  }
+  results: NarrativeDisplayProps['results']
   edit: Edit
+  allEdits: Edit[]
+  balls?: BallData[]
 }
 
-function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
+function FollowUpQuestions({ match, results, edit, allEdits, balls }: FollowUpQuestionsProps) {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState<string | null>(null)
+  const [history, setHistory] = useState<Array<{ question: string; answer: string }>>([])
   const [loading, setLoading] = useState(false)
   const generatedId = 'followup-input'
+
+  // Reset Q&A history when a new simulation run arrives
+  useEffect(() => {
+    setHistory([])
+    setAnswer(null)
+  }, [results, edit])
 
   const suggestedQuestions = [
     `Why did this edit change the win probability by ${(results.swing * 100).toFixed(1)}%?`,
     `What would happen if we made this edit earlier in the innings?`,
-    `How does this compare to other famous IPL chases?`,
-    `Which player had the biggest impact in the counterfactual?`,
+    `Is this probability swing statistically significant?`,
+    `How did the expected final score and wickets change?`,
   ]
 
   const handleAsk = async (overrideQuestion?: string) => {
@@ -170,14 +249,18 @@ function FollowUpQuestions({ match, results, edit }: FollowUpQuestionsProps) {
           type: 'followup',
           matchId: match.match_id,
           edit,
+          edits: allEdits,
           baseline: results.baseline,
           counterfactual: results.counterfactual,
           question: query,
+          matchContext: buildMatchContext(match, results, allEdits, balls, history),
         }),
       })
       if (!response.ok) throw new Error('Failed')
       const data = await response.json()
-      setAnswer(data.answer || 'No answer available')
+      const reply = data.answer || 'No answer available'
+      setAnswer(reply)
+      setHistory(prev => [...prev.slice(-4), { question: query, answer: reply }])
     } catch {
       setAnswer('Unable to generate answer. Try again later.')
     } finally {

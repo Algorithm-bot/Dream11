@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { FullMatchData, SimResult, MatchSummary } from '../types';
+import { FullMatchData, SimResult, MatchSummary, Edit, BallData } from '../types';
 import { SwingChart } from './SwingChart';
 import { DistributionChart } from './DistributionChart';
 import { NarrativeDisplay } from './NarrativeDisplay';
@@ -11,6 +11,8 @@ interface ResultCardProps {
   counterfactual: SimResult;
   editType: string;
   selectedBallIndex: number | null;
+  edits?: Edit[];
+  confidenceInterval?: [number, number];
   swing: number;
   pValue: number;
   onNewEdit: () => void;
@@ -23,6 +25,8 @@ export function ResultCard({
   counterfactual,
   editType,
   selectedBallIndex,
+  edits,
+  confidenceInterval,
   swing,
   pValue,
   onNewEdit,
@@ -35,6 +39,13 @@ export function ResultCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const battingTeam = matchData.team2;
   const bowlingTeam = matchData.team1;
+
+  const fallbackEdit: Edit = {
+    type: editType as any,
+    ballIndex: selectedBallIndex ?? 0,
+  };
+  const allEdits: Edit[] = edits && edits.length > 0 ? edits : [fallbackEdit];
+  const primaryEdit = allEdits[0];
 
   const swingPercent = Math.abs(swing * 100);
   const isSignificant = pValue < 0.05;
@@ -85,7 +96,7 @@ export function ResultCard({
 ${matchData.team1} vs ${matchData.team2} • Target ${matchData.target}
 Original: ${winner} won
 
-My edit: ${getEditDescription(editType, selectedBallIndex)}
+My edit: ${formatEditsDescription(allEdits, matchData.balls)}
 Baseline win %: ${formatPercentage(baseline.winProb)}
 New win %: ${formatPercentage(counterfactual.winProb)}
 Swing: ${swing > 0 ? '+' : '-'}${swingPercent.toFixed(1)}pp
@@ -194,7 +205,8 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
           {/* Edit description */}
           <div className="mt-4 p-4 rounded-[4px] border card animate-fade-in-up">
             <p className="text-sm text-secondary">
-              <strong className="text-primary">Your edit:</strong> {getEditDescription(editType, selectedBallIndex)}
+              <strong className="text-primary">{allEdits.length > 1 ? `Your edits (${allEdits.length}):` : 'Your edit:'}</strong>{' '}
+              {formatEditsDescription(allEdits, matchData.balls)}
             </p>
             <p className="text-sm text-muted mt-1">
               Real result: {matchData.result}
@@ -239,7 +251,7 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
           <div className="p-4 animate-fade-in-up">
             <p className="text-caption text-muted mb-4 text-center">Timeline shows win probability at each over (set of 6 balls)</p>
             <div className="chart-container">
-              <SwingChart swingPoints={swingPoints} edit={{ type: editType as any, ballIndex: selectedBallIndex || 0 }} />
+              <SwingChart swingPoints={swingPoints} edit={primaryEdit} />
             </div>
           </div>
         )}
@@ -293,14 +305,16 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
               swing,
               pValue,
               matchId: matchData.match_id,
-              edit: { type: editType as any, ballIndex: selectedBallIndex || 0 },
+              edit: primaryEdit,
+              edits: allEdits,
+              confidenceInterval,
             }}
-            edit={{ type: editType as any, ballIndex: selectedBallIndex || 0 }}
+            edit={primaryEdit}
+            edits={allEdits}
+            balls={matchData.balls}
           />
         )}
       </div>
-
-      
 
       {/* Share Modal */}
       {showShareModal && shareImage && (
@@ -332,17 +346,31 @@ Simulated 5,000 times. whatifmachine.vercel.app`;
   );
 }
 
-function getEditDescription(editType: string, ballIndex: number | null): string {
-  switch (editType) {
+function formatSingleEditDescription(edit: Edit, balls?: BallData[]): string {
+  const ed = edit as any;
+  const ballObj =
+    Array.isArray(balls) && typeof ed.ballIndex === 'number' ? balls[ed.ballIndex] : undefined;
+  const location = ballObj
+    ? `Over ${ballObj.over}.${ballObj.ball} (${ballObj.batter} vs ${ballObj.bowler})`
+    : typeof ed.ballIndex === 'number'
+      ? `ball ${ed.ballIndex + 1}`
+      : '?';
+
+  switch (ed.type) {
     case 'change_ball':
-      return `Change ball ${ballIndex !== null ? ballIndex + 1 : '?'} outcome`;
+      return `Change ${location} to ${ed.newOutcome || 'new outcome'}`;
     case 'reprieve':
-      return `Reprieve on ball ${ballIndex !== null ? ballIndex + 1 : '?'}`;
+      return `Reprieve on ${location}`;
     case 'add_wicket':
-      return `Add wicket on ball ${ballIndex !== null ? ballIndex + 1 : '?'}`;
+      return `Add wicket on ${location}`;
     case 'swap_player':
-      return `Swap batter on ball ${ballIndex !== null ? ballIndex + 1 : '?'}`;
+      return `Swap batter on ${location}`;
     default:
       return 'Unknown edit';
   }
+}
+
+function formatEditsDescription(edits: Edit[], balls?: BallData[]): string {
+  if (!edits || edits.length === 0) return 'No edits';
+  return edits.map(e => formatSingleEditDescription(e, balls)).join(' • ');
 }
