@@ -1,3 +1,4 @@
+import { useRef, useState, ReactNode, PointerEvent, MouseEvent } from 'react';
 import { BallData, Edit } from '../types';
 import { getTeamColors } from '../lib/teamColors';
 
@@ -52,8 +53,8 @@ export function OverRibbon({
   const sortedOvers = Array.from(overs.entries()).sort((a, b) => a[0] - b[0]);
 
   return (
-    <div className="overflow-x-auto pb-4 -mx-4 px-4 scrollbar-thin" aria-label="Ball-by-ball timeline">
-      {/* Horizontal timeline - each over as a horizontal row */}
+    <div className="pb-4" aria-label="Ball-by-ball timeline">
+      {/* Vertical list of overs — each over card scrolls its own balls horizontally */}
       <div className="space-y-3" role="list">
         {sortedOvers.map(([overNum, overBalls]) => (
           <OverRow
@@ -68,6 +69,88 @@ export function OverRibbon({
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+interface DragScrollRowProps {
+  children: ReactNode;
+  className?: string;
+}
+
+function DragScrollRow({ children, className = '' }: DragScrollRowProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const dragState = useRef({
+    isDown: false,
+    startX: 0,
+    scrollLeft: 0,
+    hasMoved: false,
+  });
+
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    dragState.current = {
+      isDown: true,
+      startX: e.pageX - el.offsetLeft,
+      scrollLeft: el.scrollLeft,
+      hasMoved: false,
+    };
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    // Mobile touch uses native smooth momentum scrolling; mouse uses drag-to-scroll
+    if (e.pointerType !== 'mouse' || !dragState.current.isDown) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const x = e.pageX - el.offsetLeft;
+    const walk = x - dragState.current.startX;
+
+    if (Math.abs(walk) > 5) {
+      if (!dragState.current.hasMoved) {
+        dragState.current.hasMoved = true;
+        setIsDragging(true);
+      }
+      e.preventDefault();
+      el.scrollLeft = dragState.current.scrollLeft - walk;
+    }
+  };
+
+  const stopDragging = () => {
+    dragState.current.isDown = false;
+    setIsDragging(false);
+  };
+
+  // Prevent BallChip onClick from opening the editor if the user was dragging
+  const handleClickCapture = (e: MouseEvent<HTMLDivElement>) => {
+    if (dragState.current.hasMoved) {
+      e.stopPropagation();
+      e.preventDefault();
+      dragState.current.hasMoved = false;
+    }
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={stopDragging}
+      onPointerLeave={stopDragging}
+      onPointerCancel={stopDragging}
+      onClickCapture={handleClickCapture}
+      role="list"
+      className={`over-row-balls flex w-full overflow-x-auto no-scrollbar select-none touch-pan-x pb-1 ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+      } ${className}`}
+      style={{ WebkitOverflowScrolling: 'touch' }}
+    >
+      {children}
     </div>
   );
 }
@@ -108,13 +191,13 @@ function OverRow({
   const wicketCount = balls.filter(b => b.wicket).length;
 
   return (
-    <div className="over-row animate-fade-in" role="listitem">
+    <div className="over-row overflow-hidden animate-fade-in" role="listitem">
       {/* Over header with phase */}
       <div className="over-row-header">
         <span className={`phase-badge ${phaseInfo.badge} shrink-0`}>
           Over {overNum}
         </span>
-        <span className="text-body text-muted flex-1 font-mono">{getPhaseName(overNum)}</span>
+        <span className="text-body text-muted flex-1 font-mono truncate">{getPhaseName(overNum)}</span>
         {/* Over summary */}
         <div className="flex items-center gap-2 shrink-0">
           <span className="badge badge-secondary px-2 py-1 flex items-center gap-1 font-mono">
@@ -134,8 +217,8 @@ function OverRow({
         </div>
       </div>
 
-      {/* Ball chips - horizontal layout */}
-      <div className="over-row-balls min-w-max" style={{ minWidth: 'max-content' }} role="list">
+      {/* Draggable / swipeable horizontal ball strip */}
+      <DragScrollRow>
         {balls.map((ball, ballInOver) => (
           <BallChip
             key={ball._index}
@@ -148,7 +231,7 @@ function OverRow({
             onClick={() => onBallClick(ball._index)}
           />
         ))}
-      </div>
+      </DragScrollRow>
     </div>
   );
 }
@@ -182,6 +265,7 @@ function BallChip({
 
   return (
     <button
+      type="button"
       onClick={onClick}
       style={
         hasPendingEdit
@@ -193,7 +277,7 @@ function BallChip({
           : undefined
       }
       className={`
-        ball-chip relative overflow-hidden flex flex-col items-center justify-center gap-1 p-2.5 min-w-[52px] transition-all duration-150
+        ball-chip shrink-0 relative overflow-hidden flex flex-col items-center justify-center gap-1 p-2.5 min-w-[52px] transition-all duration-150
         focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1
         ${isSelected ? 'ball-chip-selected' : ''}
         ${isSwingMarker ? 'ball-chip-swing' : ''}
@@ -238,7 +322,8 @@ function BallChip({
                   key={i}
                   src={icon}
                   alt=""
-                  className={`object-contain ${iconClass} ball-chip-img`}
+                  draggable={false}
+                  className={`object-contain pointer-events-none ${iconClass} ball-chip-img`}
                 />
               ))
             ) : (
@@ -273,7 +358,7 @@ function getBallStyle(
       ariaLabel: `Extra: ${ball.outcome.toUpperCase()}, ${ball.total_runs} run${ball.total_runs !== 1 ? 's' : ''}`,
       glossaryTerm: ball.outcome === 'wide' ? 'wide' : 'noBall',
       icon: '/assets/wide.png',
-      iconClass: 'w-12 h-12', // Customize wide.png dimensions here
+      iconClass: 'w-12 h-12',
     };
   }
 
@@ -285,7 +370,7 @@ function getBallStyle(
       ariaLabel: `Wicket! ${ball.player_out} out, ${ball.wicket_kind}`,
       glossaryTerm: 'wicket',
       icon: '/assets/wicket.png',
-      iconClass: 'w-12 h-14', // Customize wicket.png dimensions here
+      iconClass: 'w-12 h-14',
     };
   }
 
@@ -331,6 +416,6 @@ function getBallStyle(
     ariaLabel: 'Dot ball - no runs',
     glossaryTerm: 'dotBall',
     icon: '/assets/dot.png',
-    iconClass: 'w-14 h-13', // Customize dot.png dimensions here
+    iconClass: 'w-14 h-13',
   };
 }
