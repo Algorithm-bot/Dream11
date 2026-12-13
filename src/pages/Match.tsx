@@ -584,7 +584,7 @@ function MatchHeader({
             <p className="font-bold text-lg text-primary mb-2" style={{ color: `var(--team1-primary)` }}>{bowlingTeam}</p>
             <div className="mt-2 flex justify-center">
               <span className="text-caption px-2 py-0.5 rounded-full font-medium" style={{ background: `${bowlingColors.primary}20`, color: bowlingColors.primary }}>
-                Fielding First
+                Batting First
               </span>
             </div>
           </div>
