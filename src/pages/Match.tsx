@@ -427,6 +427,7 @@ export function MatchPage({ matchId, onBack, onSimulationComplete }: MatchPagePr
             counterfactual={counterfactualResult}
             editType={editType}
             selectedBallIndex={selectedBallIndex}
+            edits={pendingEdits.map(p => p.edit)}  // pass actual edits so narrative uses correct ball
             swing={counterfactualResult.winProb - baselineResult.winProb}
             pValue={0.05}
             onNewEdit={() => {
